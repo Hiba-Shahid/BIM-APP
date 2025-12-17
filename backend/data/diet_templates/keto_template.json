@@ -1,0 +1,78 @@
+{
+  "diet_name": "Keto",
+  "description": "Very low-carbohydrate, high-fat diet that puts the body into ketosis",
+  "restrictions": {
+    "forbidden": ["grains", "sugar", "starchy_vegetables", "most_fruits", "legumes"],
+    "allowed": ["meat", "fish", "eggs", "dairy", "low_carb_vegetables", "healthy_fats", "nuts", "seeds"]
+  },
+  "macro_ratios": {
+    "protein": 20,
+    "carbs": 5,
+    "fats": 75
+  },
+  "meal_structure": [
+    {
+      "meal_type": "breakfast",
+      "time_range": "06:00-09:00",
+      "calorie_percentage": 30,
+      "characteristics": ["high-fat", "moderate-protein", "very-low-carb"]
+    },
+    {
+      "meal_type": "lunch",
+      "time_range": "12:00-14:00",
+      "calorie_percentage": 40,
+      "characteristics": ["fat-heavy", "protein-rich", "ketogenic"]
+    },
+    {
+      "meal_type": "snack",
+      "time_range": "16:00-17:00",
+      "calorie_percentage": 10,
+      "characteristics": ["fat-based", "minimal-carbs"]
+    },
+    {
+      "meal_type": "dinner",
+      "time_range": "19:00-21:00",
+      "calorie_percentage": 20,
+      "characteristics": ["light", "fat-focused", "low-carb"]
+    }
+  ],
+  "food_groups": {
+    "primary_proteins": ["beef", "pork", "chicken_thighs", "salmon", "eggs", "cheese"],
+    "healthy_fats": ["avocado", "coconut_oil", "olive_oil", "butter", "nuts", "MCT_oil"],
+    "low_carb_vegetables": ["spinach", "kale", "broccoli", "cauliflower", "zucchini", "asparagus"],
+    "keto_snacks": ["pork_rinds", "cheese_crisps", "nuts", "olives", "hard_boiled_eggs"],
+    "approved_dairy": ["full_fat_cheese", "heavy_cream", "butter", "full_fat_yogurt"]
+  },
+  "sample_meals": [
+    {
+      "meal_type": "breakfast",
+      "name": "Keto Egg Scramble",
+      "foods": [
+        {"name": "eggs", "quantity": 3, "unit": "pieces"},
+        {"name": "butter", "quantity": 15, "unit": "grams"},
+        {"name": "cheddar_cheese", "quantity": 30, "unit": "grams"},
+        {"name": "spinach", "quantity": 50, "unit": "grams"}
+      ],
+      "estimated_calories": 380,
+      "macros": {"protein": 22, "carbs": 3, "fats": 32}
+    }
+  ],
+  "hydration_guidelines": {
+    "daily_water_intake": "3-4 liters",
+    "electrolyte_focus": "Increase sodium, potassium, magnesium",
+    "recommended_beverages": ["water", "electrolyte_water", "bone_broth", "unsweetened_tea"],
+    "avoid": ["fruit_juices", "sodas", "sports_drinks", "alcohol"]
+  },
+  "supplement_suggestions": [
+    {
+      "name": "Electrolytes",
+      "reason": "Prevent keto flu and maintain balance",
+      "timing": "Daily, especially during adaptation"
+    },
+    {
+      "name": "MCT Oil",
+      "reason": "Quick ketone production",
+      "dosage": "Start with 1 tsp, build up gradually"
+    }
+  ]
+}

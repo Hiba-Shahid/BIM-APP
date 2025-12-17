@@ -1,0 +1,181 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'dev.flutter.flutter-gradle-plugin'
+}
+
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withReader('UTF-8') { reader ->
+        localProperties.load(reader)
+    }
+}
+
+def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
+if (flutterVersionCode == null) {
+    flutterVersionCode = '1'
+}
+
+def flutterVersionName = localProperties.getProperty('flutter.versionName')
+if (flutterVersionName == null) {
+    flutterVersionName = '1.0'
+}
+
+// Load keystore
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('key.properties')
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+android {
+    namespace "com.foodtracker.app"
+    compileSdk 36
+    ndkVersion flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = '1.8'
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+    }
+
+    defaultConfig {
+        applicationId "com.foodtracker.app"
+        minSdkVersion flutter.minSdkVersion
+        targetSdk 34  // Compatible with compileSdk 36
+        versionCode flutterVersionCode.toInteger()
+        versionName flutterVersionName
+        
+        // Enable multidex for large apps
+        multiDexEnabled true
+        
+        // Proguard settings
+        proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        
+        // Performance optimization
+        renderscriptTargetApi 21
+        renderscriptSupportModeEnabled true
+    }
+
+    // Signing configurations
+    signingConfigs {
+        release {
+            if (keystoreProperties['storeFile']) {
+                keyAlias keystoreProperties['keyAlias']
+                keyPassword keystoreProperties['keyPassword']
+                storeFile file(keystoreProperties['storeFile'])
+                storePassword keystoreProperties['storePassword']
+            }
+        }
+        debug {
+            // Use default debug signing configuration
+            // No explicit configuration needed for debug builds
+        }
+    }
+
+    buildTypes {
+        release {
+            // Temporarily disable minification for easier debugging
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // signingConfig signingConfigs.release // Commented out - use debug signing
+            
+            // Optimization flags
+            zipAlignEnabled true
+            
+            // Build config fields
+            buildConfigField "String", "BUILD_TYPE", '"release"'
+            buildConfigField "boolean", "ENABLE_LOGGING", "false"
+            buildConfigField "String", "API_BASE_URL", '"https://api.foodtracker.com"'
+        }
+        
+        debug {
+            debuggable true
+            minifyEnabled false
+            // Use default debug signing configuration
+            
+            buildConfigField "String", "BUILD_TYPE", '"debug"'
+            buildConfigField "boolean", "ENABLE_LOGGING", "true"
+            buildConfigField "String", "API_BASE_URL", '"https://api-dev.foodtracker.com"'
+            
+            // Enable source maps for debugging
+            pseudoLocalesEnabled true
+        }
+        
+        profile {
+            initWith debug
+            debuggable false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            
+            buildConfigField "String", "BUILD_TYPE", '"profile"'
+            buildConfigField "boolean", "ENABLE_LOGGING", "false"
+            buildConfigField "String", "API_BASE_URL", '"https://api-staging.foodtracker.com"'
+        }
+    }
+
+    // App bundle configuration
+    bundle {
+        language {
+            enableSplit = false
+        }
+        density {
+            enableSplit = true
+        }
+        abi {
+            enableSplit = true
+        }
+    }
+
+    // Lint options
+    lintOptions {
+        disable 'InvalidPackage'
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    // Packaging options
+    packagingOptions {
+        pickFirst '**/libc++_shared.so'
+        pickFirst '**/libjsc.so'
+    }
+
+    // Dependency resolution
+    dependenciesInfo {
+        includeInApk false
+        includeInBundle false
+    }
+}
+
+flutter {
+    source '../..'
+}
+
+dependencies {
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10"
+    
+    // AndroidX dependencies
+    implementation 'androidx.multidex:multidex:2.0.1'
+    implementation 'androidx.core:core-ktx:1.10.1'
+    implementation 'androidx.lifecycle:lifecycle-process:2.6.1'
+    
+    // Performance monitoring
+    implementation 'androidx.startup:startup-runtime:1.1.1'
+    
+    // Security
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+}

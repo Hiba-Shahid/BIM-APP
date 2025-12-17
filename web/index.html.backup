@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- Base configuration -->
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Body Intelligence & Meals - Flutter UI Application">
+  
+  <!-- iOS meta tags & icons -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="bim_app">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  
+  <!-- Google Sign-In 2024 GIS Configuration -->
+  <meta name="google-signin-client_id" content="1024801190122-au7sn9jh2i8gh2oqnb9vhq7g7b8fk3od.apps.googleusercontent.com">
+  
+  <title>BIM App</title>
+  
+  <!-- AMD/RequireJS Protection for Flutter -->
+  <script>
+    (function() {
+      'use strict';
+      console.log('🛡️ AMD/RequireJS Protection Active');
+      
+      // Store original AMD/RequireJS if they exist
+      window.__amdBackup = {
+        define: window.define,
+        require: window.require
+      };
+      
+      // Remove AMD/RequireJS to prevent Flutter conflicts
+      delete window.define;
+      delete window.require;
+      
+      // Prevent re-injection during Flutter load
+      Object.defineProperty(window, 'define', {
+        configurable: true,
+        get: () => undefined,
+        set: () => console.warn('🚫 AMD define blocked during Flutter load')
+      });
+      
+      Object.defineProperty(window, 'require', {
+        configurable: true, 
+        get: () => undefined,
+        set: () => console.warn('🚫 RequireJS blocked during Flutter load')
+      });
+      
+      console.log('✅ AMD/RequireJS isolation complete');
+    })();
+  </script>
+  
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Google Identity Services (GIS) 2024 -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  
+  <style>
+    /* Loading screen */
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #1a1a1a;
+      color: #fff;
+      font-family: 'Roboto', sans-serif;
+    }
+    
+    .flutter-initialization {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading screen -->
+  <div id="loading" class="loading">
+    <div class="flutter-initialization">
+      <div style="text-align: center;">
+        <div style="font-size: 18px; margin-bottom: 20px;">Loading BIM App...</div>
+        <div style="
+          width: 40px; 
+          height: 40px; 
+          border: 4px solid #f3f3f3; 
+          border-top: 4px solid #3498db; 
+          border-radius: 50%; 
+          animation: spin 2s linear infinite;
+          margin: 0 auto;
+        "></div>
+      </div>
+    </div>
+  </div>
+  
+  <style>
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+  
+  <!-- Flutter app container -->
+  <div id="app"></div>
+  
+  <!-- Firebase Configuration -->
+  <script>
+    // Firebase configuration will be loaded by firebase_options.dart
+    window.flutterConfiguration = {
+      canvasKitBaseUrl: "/canvaskit/",
+    };
+  </script>
+  
+  <!-- Flutter Web Engine -->
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      // Remove loading screen when Flutter is ready
+      const loading = document.getElementById('loading');
+      if (loading) {
+        loading.remove();
+      }
+      console.log('✅ Flutter app loaded successfully');
+      
+      // Restore AMD/RequireJS if needed for other scripts
+      setTimeout(() => {
+        if (window.__amdBackup.define) {
+          delete window.define;
+          window.define = window.__amdBackup.define;
+        }
+        if (window.__amdBackup.require) {
+          delete window.require;
+          window.require = window.__amdBackup.require;
+        }
+        console.log('🔄 AMD/RequireJS restored after Flutter load');
+      }, 1000);
+    });
+  </script>
+  
+  <script
+    src="flutter_bootstrap.js"
+    async
+    data-target="app">
+  </script>
+</body>
+</html>
+        });
+        
+        console.log('🛡️ AMD/RequireJS isolated from global scope');
+      }
+      
+      // Step 3: Restore AMD/RequireJS after Flutter loads
+      function restoreAMD() {
+        if (AMDStorage.isRestored) {
+          console.log('⚠️ AMD already restored, skipping...');
+          return;
+        }
+        
+        // Only restore if we have originals and Flutter has loaded
+        if (AMDStorage.isFlutterLoaded) {
+          // Restore define if we had one
+          if (AMDStorage.originalDefine) {
+            Object.defineProperty(window, 'define', {
+              configurable: true,
+              writable: true,
+              enumerable: true,
+              value: AMDStorage.originalDefine
+            });
+            
+            // Restore define properties
+            if (AMDStorage.defineProperties) {
+              try {
+                if (AMDStorage.defineProperties.amd) {
+                  window.define.amd = AMDStorage.defineProperties.amd;
+                }
+              } catch (e) {
+                console.warn('Could not restore define.amd:', e.message);
+              }
+            }
+            console.log('✅ Restored AMD define function');
+          }
+          
+          // Restore require if we had one
+          if (AMDStorage.originalRequire) {
+            Object.defineProperty(window, 'require', {
+              configurable: true,
+              writable: true,
+              enumerable: true,
+              value: AMDStorage.originalRequire
+            });
+            
+            // Restore require properties
+            if (AMDStorage.requireProperties) {
+              try {
+                Object.keys(AMDStorage.requireProperties).forEach(function(key) {
+                  if (AMDStorage.requireProperties[key]) {
+                    window.require[key] = AMDStorage.requireProperties[key];
+                  }
+                });
+              } catch (e) {
+                console.warn('Could not restore require properties:', e.message);
+              }
+            }
+            console.log('✅ Restored RequireJS function');
+          }
+          
+          AMDStorage.isRestored = true;
+          console.log('🎉 AMD/RequireJS restoration complete');
+        }
+      }
+      
+      // Step 4: Flutter load detection
+      function detectFlutterLoad() {
+        // Multiple detection methods for robustness
+        var checkInterval = setInterval(function() {
+          // Method 1: Check for Flutter framework
+          if (window._flutter && window._flutter.loader) {
+            AMDStorage.isFlutterLoaded = true;
+            clearInterval(checkInterval);
+            console.log('🚀 Flutter framework detected');
+            restoreAMD();
+            return;
+          }
+          
+          // Method 2: Check for Flutter service worker
+          if (window.flutter && window.flutter.serviceWorker) {
+            AMDStorage.isFlutterLoaded = true;
+            clearInterval(checkInterval);
+            console.log('🚀 Flutter service worker detected');
+            restoreAMD();
+            return;
+          }
+          
+          // Method 3: Check for flutter_bootstrap completion
+          if (document.querySelector('flt-element, flt-glass-pane')) {
+            AMDStorage.isFlutterLoaded = true;
+            clearInterval(checkInterval);
+            console.log('🚀 Flutter elements detected in DOM');
+            restoreAMD();
+            return;
+          }
+        }, 100);
+        
+        // Fallback: restore after 10 seconds maximum
+        setTimeout(function() {
+          if (!AMDStorage.isFlutterLoaded) {
+            AMDStorage.isFlutterLoaded = true;
+            clearInterval(checkInterval);
+            console.log('⏰ Flutter load timeout - restoring AMD/RequireJS');
+            restoreAMD();
+          }
+        }, 10000);
+      }
+      
+      // Execute protection sequence
+      captureAMD();
+      isolateAMD();
+      detectFlutterLoad();
+      
+      // Expose restoration function globally for manual control
+      window.flutterAMDControl = {
+        forceRestore: function() {
+          AMDStorage.isFlutterLoaded = true;
+          restoreAMD();
+        },
+        getStatus: function() {
+          return {
+            hasOriginalDefine: !!AMDStorage.originalDefine,
+            hasOriginalRequire: !!AMDStorage.originalRequire,
+            isFlutterLoaded: AMDStorage.isFlutterLoaded,
+            isRestored: AMDStorage.isRestored
+          };
+        }
+      };
+      
+      console.log('🛡️ AMD/RequireJS protection active');
+    })();
+  </script>
+  
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Body Intelligence & Meals - Flutter UI Application">
+
+  <!-- Google Identity Services (GIS) Configuration -->
+  <meta name="google-signin-client_id" content="1024801190122-au7sn9jh2i8gh2oqnb9vhq7g7b8fk3od.apps.googleusercontent.com">
+  
+  <!-- Google Identity Services Scripts -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <!-- PWA meta tags -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="BIM App">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>BIM - Body Intelligence & Meals</title>
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Font preload and fallback configuration -->
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    /* Prevent font-related errors by using system fonts */
+    * {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+  
+  <!-- Google Sign-In Web Configuration -->
+  <script>
+    window.addEventListener('load', function() {
+      // Initialize Google Sign-In for web
+      if (window.google && window.google.accounts) {
+        console.log('Google Identity Services loaded successfully');
+        // Configure One Tap and GIS settings
+        window.google.accounts.id.initialize({
+          client_id: '1024801190122-au7sn9jh2i8gh2oqnb9vhq7g7b8fk3od.apps.googleusercontent.com',
+          // Disable auto-select to avoid popup_closed issues
+          auto_select: false,
+          // Cancel One Tap request if user clicks outside
+          cancel_on_tap_outside: true
+        });
+      }
+    });
+  </script>
+  
+  <!-- Restore AMD/RequireJS after Flutter is fully loaded (if needed) -->
+  <script>
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        console.log('Flutter loaded, restoring AMD/RequireJS if needed');
+        // Only restore if no current AMD and we had originals
+        if (window.__flutterOriginals && !window.define && !window.require) {
+          if (window.__flutterOriginals.define) {
+            Object.defineProperty(window, 'define', {
+              configurable: true,
+              writable: true,
+              value: window.__flutterOriginals.define
+            });
+          }
+          if (window.__flutterOriginals.require) {
+            Object.defineProperty(window, 'require', {
+              configurable: true,
+              writable: true,
+              value: window.__flutterOriginals.require
+            });
+          }
+          delete window.__flutterOriginals;
+        }
+      }, 2000); // Wait longer to ensure Flutter is fully initialized
+    });
+  </script>
+</body>
+</html>

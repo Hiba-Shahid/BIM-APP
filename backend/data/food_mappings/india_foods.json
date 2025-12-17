@@ -1,0 +1,240 @@
+{
+  "country": "India",
+  "currency": "INR",
+  "common_measurements": ["grams", "kilograms", "cups", "teaspoons", "tablespoons"],
+  "food_categories": {
+    "grains_and_cereals": [
+      {
+        "food_id": "basmati_rice",
+        "name": "Basmati Rice",
+        "local_names": ["चावल", "भात", "अक्षत"],
+        "category": "grain",
+        "diet_compatibility": ["vegetarian", "non_vegetarian", "vegan"],
+        "nutrition_per_100g": {
+          "calories": 350,
+          "protein": 8.0,
+          "carbs": 78.0,
+          "fats": 0.5,
+          "fiber": 1.3
+        },
+        "serving_sizes": [
+          {"size_name": "1 cup cooked", "grams": 150, "common_measurement": "1 cup"},
+          {"size_name": "1 bowl", "grams": 200, "common_measurement": "1 medium bowl"}
+        ],
+        "meal_suitability": ["lunch", "dinner"],
+        "preparation_methods": ["boiled", "steamed", "pressure_cooked"],
+        "cooking_time": "15-20 minutes",
+        "difficulty_level": "easy",
+        "seasonal_availability": "year_round",
+        "cost_indicator": "low",
+        "popularity_score": 95,
+        "tags": ["staple", "carbohydrate", "gluten_free"]
+      },
+      {
+        "food_id": "whole_wheat_flour",
+        "name": "Whole Wheat Flour (Atta)",
+        "local_names": ["आटा", "गेहूं का आटा"],
+        "category": "grain",
+        "diet_compatibility": ["vegetarian", "non_vegetarian", "vegan"],
+        "nutrition_per_100g": {
+          "calories": 340,
+          "protein": 12.0,
+          "carbs": 72.0,
+          "fats": 1.5,
+          "fiber": 12.0
+        },
+        "serving_sizes": [
+          {"size_name": "2 chapatis", "grams": 60, "common_measurement": "2 pieces"},
+          {"size_name": "1 cup flour", "grams": 120, "common_measurement": "1 cup"}
+        ],
+        "meal_suitability": ["breakfast", "lunch", "dinner"],
+        "preparation_methods": ["kneaded_into_dough", "made_into_bread"],
+        "cooking_time": "10-15 minutes",
+        "difficulty_level": "medium",
+        "seasonal_availability": "year_round",
+        "cost_indicator": "low",
+        "popularity_score": 98,
+        "tags": ["staple", "fiber_rich", "traditional"]
+      }
+    ],
+    "proteins": [
+      {
+        "food_id": "moong_dal",
+        "name": "Moong Dal (Green Gram)",
+        "local_names": ["मूंग दाल", "हरी दाल"],
+        "category": "legume",
+        "diet_compatibility": ["vegetarian", "vegan"],
+        "nutrition_per_100g": {
+          "calories": 347,
+          "protein": 24.0,
+          "carbs": 59.0,
+          "fats": 1.2,
+          "fiber": 16.3
+        },
+        "serving_sizes": [
+          {"size_name": "1 cup cooked", "grams": 200, "common_measurement": "1 cup"},
+          {"size_name": "1 bowl", "grams": 150, "common_measurement": "1 medium bowl"}
+        ],
+        "meal_suitability": ["lunch", "dinner"],
+        "preparation_methods": ["boiled", "pressure_cooked", "made_into_curry"],
+        "cooking_time": "20-30 minutes",
+        "difficulty_level": "easy",
+        "seasonal_availability": "year_round",
+        "cost_indicator": "low",
+        "popularity_score": 90,
+        "tags": ["protein_rich", "easy_to_digest", "traditional"]
+      },
+      {
+        "food_id": "paneer",
+        "name": "Paneer (Indian Cottage Cheese)",
+        "local_names": ["पनीर", "छेना"],
+        "category": "dairy",
+        "diet_compatibility": ["vegetarian"],
+        "nutrition_per_100g": {
+          "calories": 265,
+          "protein": 18.0,
+          "carbs": 1.2,
+          "fats": 20.8,
+          "fiber": 0.0
+        },
+        "serving_sizes": [
+          {"size_name": "1 cube", "grams": 25, "common_measurement": "1 piece"},
+          {"size_name": "serving portion", "grams": 100, "common_measurement": "4-5 cubes"}
+        ],
+        "meal_suitability": ["breakfast", "lunch", "dinner"],
+        "preparation_methods": ["grilled", "fried", "in_curry", "raw"],
+        "cooking_time": "5-10 minutes",
+        "difficulty_level": "easy",
+        "seasonal_availability": "year_round",
+        "cost_indicator": "medium",
+        "popularity_score": 85,
+        "tags": ["high_protein", "calcium_rich", "versatile"]
+      },
+      {
+        "food_id": "chicken_curry_cut",
+        "name": "Chicken (Curry Cut)",
+        "local_names": ["मुर्गी", "चिकन"],
+        "category": "meat",
+        "diet_compatibility": ["non_vegetarian"],
+        "nutrition_per_100g": {
+          "calories": 165,
+          "protein": 31.0,
+          "carbs": 0.0,
+          "fats": 3.6,
+          "fiber": 0.0
+        },
+        "serving_sizes": [
+          {"size_name": "medium portion", "grams": 150, "common_measurement": "3-4 pieces"},
+          {"size_name": "large portion", "grams": 200, "common_measurement": "5-6 pieces"}
+        ],
+        "meal_suitability": ["lunch", "dinner"],
+        "preparation_methods": ["curry", "grilled", "fried", "roasted"],
+        "cooking_time": "30-45 minutes",
+        "difficulty_level": "medium",
+        "seasonal_availability": "year_round",
+        "cost_indicator": "medium",
+        "popularity_score": 80,
+        "tags": ["lean_protein", "versatile", "popular"]
+      }
+    ],
+    "vegetables": [
+      {
+        "food_id": "spinach_palak",
+        "name": "Spinach (Palak)",
+        "local_names": ["पालक", "साग"],
+        "category": "leafy_green",
+        "diet_compatibility": ["vegetarian", "non_vegetarian", "vegan"],
+        "nutrition_per_100g": {
+          "calories": 23,
+          "protein": 2.9,
+          "carbs": 3.6,
+          "fats": 0.4,
+          "fiber": 2.2
+        },
+        "serving_sizes": [
+          {"size_name": "1 cup cooked", "grams": 180, "common_measurement": "1 cup"},
+          {"size_name": "1 bunch fresh", "grams": 200, "common_measurement": "1 bunch"}
+        ],
+        "meal_suitability": ["lunch", "dinner"],
+        "preparation_methods": ["sautéed", "in_curry", "blanched", "in_dal"],
+        "cooking_time": "5-10 minutes",
+        "difficulty_level": "easy",
+        "seasonal_availability": "winter_spring",
+        "cost_indicator": "low",
+        "popularity_score": 75,
+        "tags": ["iron_rich", "nutrient_dense", "low_calorie"]
+      }
+    ],
+    "fruits": [
+      {
+        "food_id": "mango_alphonso",
+        "name": "Mango (Alphonso)",
+        "local_names": ["आम", "अल्फांसो"],
+        "category": "tropical_fruit",
+        "diet_compatibility": ["vegetarian", "non_vegetarian", "vegan"],
+        "nutrition_per_100g": {
+          "calories": 60,
+          "protein": 0.8,
+          "carbs": 15.0,
+          "fats": 0.4,
+          "fiber": 1.6
+        },
+        "serving_sizes": [
+          {"size_name": "1 medium mango", "grams": 200, "common_measurement": "1 piece"},
+          {"size_name": "1 cup diced", "grams": 165, "common_measurement": "1 cup"}
+        ],
+        "meal_suitability": ["breakfast", "snack"],
+        "preparation_methods": ["fresh", "in_smoothie", "dried"],
+        "cooking_time": "0 minutes",
+        "difficulty_level": "easy",
+        "seasonal_availability": "summer",
+        "cost_indicator": "medium",
+        "popularity_score": 95,
+        "tags": ["vitamin_c", "seasonal", "sweet"]
+      }
+    ],
+    "snacks_and_beverages": [
+      {
+        "food_id": "masala_chai",
+        "name": "Masala Chai",
+        "local_names": ["मसाला चाय", "चाय"],
+        "category": "beverage",
+        "diet_compatibility": ["vegetarian", "non_vegetarian"],
+        "nutrition_per_100g": {
+          "calories": 37,
+          "protein": 1.6,
+          "carbs": 5.5,
+          "fats": 1.0,
+          "fiber": 0.0
+        },
+        "serving_sizes": [
+          {"size_name": "1 cup", "grams": 240, "common_measurement": "1 cup"},
+          {"size_name": "1 glass", "grams": 200, "common_measurement": "1 glass"}
+        ],
+        "meal_suitability": ["breakfast", "snack"],
+        "preparation_methods": ["boiled_with_spices"],
+        "cooking_time": "5-10 minutes",
+        "difficulty_level": "easy",
+        "seasonal_availability": "year_round",
+        "cost_indicator": "low",
+        "popularity_score": 98,
+        "tags": ["traditional", "energizing", "warming"]
+      }
+    ]
+  },
+  "cultural_meal_patterns": {
+    "breakfast_timing": "07:00-09:00",
+    "lunch_timing": "12:30-14:30", 
+    "dinner_timing": "20:00-22:00",
+    "common_breakfast_items": ["paratha", "poha", "upma", "idli", "dosa", "chai"],
+    "common_lunch_items": ["rice", "dal", "vegetables", "roti", "yogurt"],
+    "common_dinner_items": ["roti", "rice", "vegetables", "dal", "curry"],
+    "festival_foods": ["sweets", "special_curries", "festive_snacks"],
+    "regional_variations": {
+      "north": ["wheat_based", "dairy_heavy", "rich_gravies"],
+      "south": ["rice_based", "coconut", "fermented_foods"],
+      "west": ["diverse", "seafood", "street_food"],
+      "east": ["fish", "rice", "sweets"]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+# Supabase Python Client
+supabase==2.3.4
+postgrest==0.13.2
+
+# JWT token handling for Supabase
+pyjwt==2.8.0
+
+# HTTP client for Supabase API calls
+httpx==0.25.2
+
+# Data validation and serialization
+pydantic[email]==2.5.0
+pydantic-settings==2.1.0
+
+# Web framework (optional, for API endpoints)
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+
+# Async support
+asyncio-mqtt==0.13.0
+aiofiles==23.2.0
+
+# Data processing and utilities
+python-dateutil==2.8.2
+pytz==2023.3
+typing-extensions==4.8.0
+
+# Image processing (for food image handling)
+Pillow==10.1.0
+
+# Google Cloud Vision API for food recognition
+google-cloud-vision==3.4.5
+google-cloud-storage==2.10.0
+
+# File upload handling
+python-multipart==0.0.6
+
+# Environment variable management
+python-dotenv==1.0.0
+
+# Logging and monitoring
+structlog==23.2.0
+
+# Development dependencies
+pytest==7.4.3
+pytest-asyncio==0.21.1
+black==23.11.0
+flake8==6.1.0
+mypy==1.7.1
+
+# Optional: API testing
+httpx==0.25.2
+
+# Additional dependencies for email validation and DNS
+email-validator>=2.0.0
+dnspython>=2.0.0

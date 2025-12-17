@@ -1,0 +1,107 @@
+{
+  "diet_name": "Non-Vegetarian",
+  "description": "Omnivorous diet that includes all food groups including meat, poultry, fish, and plant-based foods",
+  "restrictions": {
+    "forbidden": [],
+    "allowed": ["vegetables", "fruits", "grains", "legumes", "dairy", "eggs", "meat", "poultry", "fish", "seafood", "nuts", "seeds"]
+  },
+  "macro_ratios": {
+    "protein": 25,
+    "carbs": 45,
+    "fats": 30
+  },
+  "meal_structure": [
+    {
+      "meal_type": "breakfast",
+      "time_range": "06:00-09:00",
+      "calorie_percentage": 25,
+      "characteristics": ["protein-rich", "energizing", "balanced"]
+    },
+    {
+      "meal_type": "lunch",
+      "time_range": "12:00-14:00", 
+      "calorie_percentage": 35,
+      "characteristics": ["substantial", "balanced", "satisfying"]
+    },
+    {
+      "meal_type": "snack",
+      "time_range": "16:00-17:00",
+      "calorie_percentage": 10,
+      "characteristics": ["light", "nutritious", "convenient"]
+    },
+    {
+      "meal_type": "dinner",
+      "time_range": "19:00-21:00",
+      "calorie_percentage": 30,
+      "characteristics": ["lean-protein", "moderate", "digestible"]
+    }
+  ],
+  "food_groups": {
+    "primary_proteins": ["chicken_breast", "fish", "lean_beef", "turkey", "eggs", "prawns", "salmon"],
+    "carbohydrates": ["brown_rice", "quinoa", "sweet_potato", "whole_wheat", "oats"],
+    "healthy_fats": ["avocado", "nuts", "olive_oil", "fatty_fish", "seeds"],
+    "vegetables": ["spinach", "broccoli", "asparagus", "bell_peppers", "zucchini", "kale"],
+    "fruits": ["berries", "citrus_fruits", "apples", "bananas", "tropical_fruits"]
+  },
+  "sample_meals": [
+    {
+      "meal_type": "breakfast",
+      "name": "Protein Scramble with Avocado",
+      "foods": [
+        {"name": "eggs", "quantity": 2, "unit": "pieces"},
+        {"name": "chicken_sausage", "quantity": 50, "unit": "grams"},
+        {"name": "avocado", "quantity": 50, "unit": "grams"},
+        {"name": "whole_grain_toast", "quantity": 1, "unit": "slice"}
+      ],
+      "estimated_calories": 420,
+      "macros": {"protein": 28, "carbs": 20, "fats": 22}
+    },
+    {
+      "meal_type": "lunch",
+      "name": "Grilled Chicken with Rice",
+      "foods": [
+        {"name": "grilled_chicken_breast", "quantity": 150, "unit": "grams"},
+        {"name": "brown_rice", "quantity": 100, "unit": "grams"},
+        {"name": "steamed_vegetables", "quantity": 150, "unit": "grams"},
+        {"name": "olive_oil", "quantity": 10, "unit": "ml"}
+      ],
+      "estimated_calories": 520,
+      "macros": {"protein": 35, "carbs": 45, "fats": 15}
+    },
+    {
+      "meal_type": "dinner", 
+      "name": "Baked Fish with Sweet Potato",
+      "foods": [
+        {"name": "salmon_fillet", "quantity": 120, "unit": "grams"},
+        {"name": "roasted_sweet_potato", "quantity": 150, "unit": "grams"},
+        {"name": "green_salad", "quantity": 100, "unit": "grams"},
+        {"name": "lemon_herb_dressing", "quantity": 15, "unit": "ml"}
+      ],
+      "estimated_calories": 450,
+      "macros": {"protein": 30, "carbs": 35, "fats": 18}
+    }
+  ],
+  "hydration_guidelines": {
+    "daily_water_intake": "2.5-3.5 liters",
+    "recommended_beverages": ["water", "green_tea", "herbal_teas", "fresh_juices"],
+    "avoid": ["excessive_alcohol", "sugary_drinks", "energy_drinks"]
+  },
+  "supplement_suggestions": [
+    {
+      "name": "Omega-3",
+      "reason": "Support heart and brain health",
+      "sources": ["fatty_fish", "fish_oil_supplements"]
+    },
+    {
+      "name": "Multivitamin",
+      "reason": "Insurance for micronutrient needs",
+      "note": "Choose high-quality, bioavailable forms"
+    }
+  ],
+  "preparation_tips": [
+    "Choose lean cuts of meat to reduce saturated fat",
+    "Include fish 2-3 times per week for omega-3s",
+    "Vary protein sources throughout the week",
+    "Use healthy cooking methods: grilling, baking, steaming"
+  ]
+}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- Base configuration -->
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Body Intelligence & Meals - Flutter UI Application">
+  
+  <!-- PWA meta tags (updated for 2024) -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="BIM App">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  
+
+  
+  <title>BIM - Body Intelligence & Meals</title>
+  <link rel="manifest" href="manifest.json">
+  
+
+  
+
+  
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #1a1a1a;
+    }
+    
+    /* Loading screen */
+    .loading {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #1a1a1a;
+      color: #fff;
+      font-family: 'Roboto', sans-serif;
+    }
+    
+    .flutter-initialization {
+      text-align: center;
+    }
+    
+    .spinner {
+      width: 40px; 
+      height: 40px; 
+      border: 4px solid #f3f3f3; 
+      border-top: 4px solid #3498db; 
+      border-radius: 50%; 
+      animation: spin 2s linear infinite;
+      margin: 20px auto;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading screen -->
+  <div id="loading" class="loading">
+    <div class="flutter-initialization">
+      <div style="font-size: 18px; margin-bottom: 20px;">Loading BIM App...</div>
+      <div class="spinner"></div>
+    </div>
+  </div>
+  
+  <!-- Flutter app container -->
+  <div id="app"></div>
+  
+
+  
+  <!-- Flutter Bootstrap Script with Modern Configuration -->
+  <script>
+    // Flutter 3.38+ Modern Initialization
+    {{flutter_js}}
+    {{flutter_build_config}}
+    
+    _flutter.loader.load({
+      config: {
+        canvasKitBaseUrl: "/canvaskit/"
+      },
+      onEntrypointLoaded: async function(engineInitializer) {
+        let appRunner = await engineInitializer.initializeEngine({
+          // Modern Flutter config - no window.flutterConfiguration
+        });
+        
+        await appRunner.runApp();
+        
+        // Remove loading screen when Flutter is ready
+        const loading = document.getElementById('loading');
+        if (loading) {
+          loading.style.display = 'none';
+        }
+        console.log('✅ BIM App loaded successfully');
+      }
+    });
+  </script>
+</body>
+</html>

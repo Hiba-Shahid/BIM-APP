@@ -1,0 +1,112 @@
+{
+  "diet_name": "Vegetarian",
+  "description": "Plant-based diet that includes dairy products and eggs but excludes meat, poultry, and fish",
+  "restrictions": {
+    "forbidden": ["meat", "poultry", "fish", "seafood", "gelatin"],
+    "allowed": ["vegetables", "fruits", "grains", "legumes", "dairy", "eggs", "nuts", "seeds"]
+  },
+  "macro_ratios": {
+    "protein": 20,
+    "carbs": 50,
+    "fats": 30
+  },
+  "meal_structure": [
+    {
+      "meal_type": "breakfast",
+      "time_range": "06:00-09:00",
+      "calorie_percentage": 25,
+      "characteristics": ["light", "energizing", "fiber-rich"]
+    },
+    {
+      "meal_type": "lunch", 
+      "time_range": "12:00-14:00",
+      "calorie_percentage": 35,
+      "characteristics": ["filling", "balanced", "protein-rich"]
+    },
+    {
+      "meal_type": "snack",
+      "time_range": "16:00-17:00", 
+      "calorie_percentage": 10,
+      "characteristics": ["light", "healthy", "quick"]
+    },
+    {
+      "meal_type": "dinner",
+      "time_range": "19:00-21:00",
+      "calorie_percentage": 30,
+      "characteristics": ["satisfying", "light", "easily-digestible"]
+    }
+  ],
+  "food_groups": {
+    "primary_proteins": ["lentils", "chickpeas", "kidney_beans", "tofu", "paneer", "eggs", "greek_yogurt"],
+    "carbohydrates": ["brown_rice", "quinoa", "whole_wheat", "oats", "sweet_potato", "millet"],
+    "healthy_fats": ["avocado", "nuts", "seeds", "olive_oil", "coconut_oil"],
+    "vegetables": ["spinach", "broccoli", "carrots", "bell_peppers", "tomatoes", "cucumber", "cauliflower"],
+    "fruits": ["apples", "bananas", "oranges", "berries", "mangoes", "grapes"]
+  },
+  "sample_meals": [
+    {
+      "meal_type": "breakfast",
+      "name": "Vegetable Omelette with Toast",
+      "foods": [
+        {"name": "eggs", "quantity": 2, "unit": "pieces"},
+        {"name": "mixed_vegetables", "quantity": 50, "unit": "grams"},
+        {"name": "whole_wheat_bread", "quantity": 2, "unit": "slices"},
+        {"name": "olive_oil", "quantity": 5, "unit": "ml"}
+      ],
+      "estimated_calories": 350,
+      "macros": {"protein": 20, "carbs": 25, "fats": 18}
+    },
+    {
+      "meal_type": "lunch",
+      "name": "Lentil Curry with Rice",
+      "foods": [
+        {"name": "dal_lentils", "quantity": 100, "unit": "grams"},
+        {"name": "brown_rice", "quantity": 150, "unit": "grams"},
+        {"name": "mixed_vegetables", "quantity": 100, "unit": "grams"},
+        {"name": "ghee", "quantity": 10, "unit": "ml"}
+      ],
+      "estimated_calories": 450,
+      "macros": {"protein": 18, "carbs": 65, "fats": 12}
+    },
+    {
+      "meal_type": "dinner",
+      "name": "Quinoa Vegetable Bowl",
+      "foods": [
+        {"name": "quinoa", "quantity": 100, "unit": "grams"},
+        {"name": "roasted_vegetables", "quantity": 150, "unit": "grams"},
+        {"name": "chickpeas", "quantity": 50, "unit": "grams"},
+        {"name": "tahini_dressing", "quantity": 15, "unit": "ml"}
+      ],
+      "estimated_calories": 420,
+      "macros": {"protein": 16, "carbs": 55, "fats": 14}
+    }
+  ],
+  "hydration_guidelines": {
+    "daily_water_intake": "2.5-3 liters",
+    "recommended_beverages": ["water", "herbal_teas", "fresh_juices", "coconut_water"],
+    "avoid": ["excessive_caffeine", "alcohol", "sugary_drinks"]
+  },
+  "supplement_suggestions": [
+    {
+      "name": "Vitamin B12",
+      "reason": "Often deficient in vegetarian diets",
+      "dosage": "2.4 mcg daily"
+    },
+    {
+      "name": "Iron",
+      "reason": "Plant-based iron is less easily absorbed",
+      "note": "Take with Vitamin C for better absorption"
+    },
+    {
+      "name": "Omega-3",
+      "reason": "Limited sources in vegetarian diet",
+      "sources": ["flax_seeds", "chia_seeds", "walnuts", "algae_supplements"]
+    }
+  ],
+  "preparation_tips": [
+    "Combine legumes with grains for complete proteins",
+    "Include variety of colorful vegetables for micronutrients",
+    "Soak beans and lentils overnight for better digestion",
+    "Use herbs and spices liberally for flavor and health benefits"
+  ]
+}
