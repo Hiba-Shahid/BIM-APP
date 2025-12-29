@@ -8,7 +8,6 @@ import '../ui/screens/onboarding/onboarding_step2_screen.dart';
 import '../ui/screens/onboarding/onboarding_step3_screen.dart';
 import '../ui/screens/onboarding/onboarding_step4_screen.dart';
 import '../ui/screens/onboarding/onboarding_step5_screen.dart';
-import '../ui/screens/onboarding/onboarding_step6_screen.dart';
 import '../ui/screens/onboarding/onboarding_medical_screen.dart';
 import '../ui/screens/onboarding/onboarding_summary_screen.dart';
 import '../ui/screens/home_screen.dart';
@@ -24,11 +23,9 @@ import '../ui/screens/ai_diet_plan_screen.dart';
 import '../ui/screens/welcome_screen.dart';
 
 // ADD THESE IMPORTED SCREENS
-import '../ui/screens/edit_diet_plan_screen.dart'; // Create this file if it doesn't exist
-import '../ui/screens/view_diet_plan_screen.dart'; // Optional: for view-only
-import '../ui/screens/ai_diet_plan_meal_detail_screen.dart'; // Make sure this file exists and contains AIDietPlanMealDetailScreen
-
-// Import the DietPlan model
+import '../ui/screens/edit_diet_plan_screen.dart';
+import '../ui/screens/view_diet_plan_screen.dart';
+import '../ui/screens/ai_diet_plan_meal_detail_screen.dart';
 import '../../data/models/diet_plan_models.dart';
 
 import '../utils/preferences_helper.dart';
@@ -137,15 +134,7 @@ class AppRouter {
           child: const OnboardingMedicalScreen(),
         ),
       ),
-      GoRoute(
-        path: AppRoutes.onboardingStep6,
-        name: 'onboarding-step6',
-        pageBuilder: (context, state) => _buildPageWithTransition(
-          context: context,
-          state: state,
-          child: const OnboardingStep6Screen(),
-        ),
-      ),
+      // Onboarding step 6 removed per product decision (skip weather step)
       GoRoute(
         path: AppRoutes.onboardingSummary,
         name: 'onboarding-summary',
@@ -269,52 +258,39 @@ class AppRouter {
         name: 'ai-diet-plan',
         pageBuilder: (context, state) {
           final extras = state.extra as Map<String, dynamic>?;
-          if (extras == null) {
+          
+          // Provide fallback values if extras are not passed
+          if (extras == null || extras['profile'] == null) {
             return _buildPageWithTransition(
               context: context,
               state: state,
               child: const Scaffold(
                 body: Center(
-                  child: Text('No data provided'),
+                  child: Text('Error: No profile data provided'),
                 ),
               ),
             );
           }
+          
           return _buildPageWithTransition(
             context: context,
             state: state,
             child: AIDietPlanScreen(
-              profile: extras['profile'],
-              healthGoal: extras['healthGoal'] ?? 'Healthy Living',
-              targetWeight: extras['targetWeight'],
-              activityLevel: extras['activityLevel'] ?? 'Moderate',
-              country: extras['country'] ?? '',
-              province: extras['province'],
-              city: extras['city'],
-              region: extras['region'],
-              medicalConditions: extras['medicalConditions'] ?? [],
-              allergies: extras['allergies'],
-              pastMedicalConditions: extras['pastMedicalConditions'],
+              profile: extras['profile'] as dynamic,
+              healthGoal: extras['healthGoal'] as String? ?? 'Healthy Living',
+              targetWeight: extras['targetWeight'] as double?,
+              activityLevel: extras['activityLevel'] as String? ?? 'Moderate',
+              country: extras['country'] as String? ?? '',
+              province: extras['province'] as String?,
+              city: extras['city'] as String?,
+              region: extras['region'] as String?,
+              medicalConditions: extras['medicalConditions'] as List<String>? ?? [],
+              allergies: extras['allergies'] as String?,
+              pastMedicalConditions: extras['pastMedicalConditions'] as String?,
             ),
           );
         },
       ),
-      // ADD THIS ROUTE FOR AI DIET PLAN MEAL DETAIL
-      GoRoute(
-        path: '/ai-diet-plan/meal-detail/:id',
-        name: 'ai-diet-plan-meal-detail',
-        pageBuilder: (context, state) {
-          final plan = state.extra as DietPlan?; // Pass the DietPlan as extra
-          final id = state.pathParameters['id']!;
-          // Replace with your actual detail screen
-          return _buildPageWithTransition(
-            context: context,
-            state: state,
-            child: AiDietPlanMealDetailScreen(plan: plan!, planId: id),
-          );
-        },
-      ),
-      // ADD ROUTE FOR VIEW DIET PLAN MEALS (from three dots menu)
       GoRoute(
         path: '/diet-plan/meals/:id',
         name: 'view-diet-plan-meals',
@@ -329,15 +305,37 @@ class AppRouter {
               child: AiDietPlanMealDetailScreen(plan: plan, planId: id),
             );
           } else {
-            // If plan not provided, show error
             return _buildPageWithTransition(
               context: context,
               state: state,
               child: Scaffold(
                 appBar: AppBar(title: const Text('Error')),
-                body: const Center(
-                  child: Text('Diet plan not found'),
-                ),
+                body: const Center(child: Text('Diet plan not found')),
+              ),
+            );
+          }
+        },
+      ),
+      GoRoute(
+        path: '/ai-diet-plan/meal-detail/:id',
+        name: 'ai-diet-plan-meal-detail',
+        pageBuilder: (context, state) {
+          final plan = state.extra as DietPlan?;
+          final id = state.pathParameters['id']!;
+          
+          if (plan != null) {
+            return _buildPageWithTransition(
+              context: context,
+              state: state,
+              child: AiDietPlanMealDetailScreen(plan: plan, planId: id),
+            );
+          } else {
+            return _buildPageWithTransition(
+              context: context,
+              state: state,
+              child: Scaffold(
+                appBar: AppBar(title: const Text('Error')),
+                body: const Center(child: Text('Diet plan not found')),
               ),
             );
           }

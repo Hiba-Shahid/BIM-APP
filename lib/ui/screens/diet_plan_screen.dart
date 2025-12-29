@@ -5,6 +5,9 @@ import '../../data/stores/diet_plan_store.dart';
 import '../../router/app_routes.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/enhanced_widgets.dart';
+import '../../data/data_manager.dart';
+import '../../models/user_profile.dart';
+import '../../services/user_profile_service.dart';
 
 class DietPlanScreen extends StatefulWidget {
   const DietPlanScreen({super.key});
@@ -49,16 +52,12 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
     });
 
     try {
-      // TODO: Replace with actual user ID from your authentication system
-      // Example if using Firebase Auth:
-      // final user = FirebaseAuth.instance.currentUser;
-      // final userId = user?.uid ?? 'anonymous';
+      // Resolve current user id: DataManager -> fallback 'current_user'
+      await DataManager.instance.ensureInitialized();
+      String? userId = await DataManager.instance.userStore.getCurrentUserId();
+      userId ??= 'current_user';
       
-      const String userId = 'current_user'; // Replace with actual user ID
-
-      final result = await _dietPlanStore.list(
-        filters: {'userId': userId},
-      );
+      final result = await _dietPlanStore.list(filters: {'userId': userId});
       
       if (!mounted) return;
       
@@ -141,7 +140,11 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
     setState(() => _isTogglingActive = true);
     
     try {
-      const String userId = 'current_user'; // Replace with actual user ID
+      // Resolve current user id: DataManager -> plan.userId -> fallback 'current_user'
+      await DataManager.instance.ensureInitialized();
+      final userId =
+          await DataManager.instance.userStore.getCurrentUserId() ?? plan.userId;
+
       final isActivating = !plan.isActive;
 
       if (isActivating) {
@@ -219,90 +222,262 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
     }
   }
 
-  void _navigateToAIPlanCreation() {
-    context.push(AppRoutes.aiDietPlan);
+  DietType _parseDietTypeFromOnboarding(String? dietTypeStr) {
+    if (dietTypeStr == null) return DietType.regular;
+    switch (dietTypeStr.toLowerCase()) {
+      case 'vegetarian':
+        return DietType.vegetarian;
+      default:
+        return DietType.regular;
+    }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      onPopInvoked: (didPop) async {
-        if (!didPop) {
-          // Handle system back button
+  String _activityLevelFromHours(double hours) {
+    if (hours <= 1) return 'Sedentary';
+    if (hours <= 3) return 'Light';
+    if (hours <= 6) return 'Moderate';
+    if (hours <= 10) return 'Intense';
+    return 'Athlete';
+  }
+
+  Future<UserProfile?> _loadProfileForAiPlan() async {
+    // 1) Prefer locally persisted profile (created during onboarding summary / profile updates)
+    final profileService = UserProfileService();
+    final localProfile = await profileService.getLocalProfile();
+    if (localProfile != null) return localProfile;
+
+    // 2) Fallback: reconstruct from onboarding store (best-effort)
+    await DataManager.instance.ensureInitialized();
+    final progressResult =
+        await DataManager.instance.onboardingStore.getProgress('user_1');
+    final progress = progressResult.data;
+    if (progress == null) return null;
+
+    final step1 = progress.steps['step1']?.data;
+    final step4 = progress.steps['step4']?.data;
+    if (step1 == null) return null;
+
+    final firstName = (step1['firstName'] ?? 'User').toString();
+    final height = (step1['height'] as num?)?.toDouble() ?? 175.0;
+    final weight = (step1['weight'] as num?)?.toDouble() ?? 75.0;
+    final isMetric = (step1['isMetric'] as bool?) ?? true;
+
+    DateTime? dateOfBirth;
+    final dobString = step1['dateOfBirth'];
+    if (dobString != null && dobString.toString().isNotEmpty) {
+      try {
+        dateOfBirth = DateTime.parse(dobString.toString());
+      } catch (_) {
+        dateOfBirth = null;
+      }
+    }
+
+    final dietTypeStr = step4?['dietType']?.toString();
+    final reconstructed = UserProfile(
+      id: 'user_1',
+      name: firstName,
+      email: '',
+      username: firstName.toLowerCase(),
+      dateOfBirth: dateOfBirth,
+      height: height,
+      weight: weight,
+      preferredHeightUnit: isMetric ? HeightUnit.cm : HeightUnit.ft,
+      preferredWeightUnit: isMetric ? WeightUnit.kg : WeightUnit.lbs,
+      dietType: _parseDietTypeFromOnboarding(dietTypeStr),
+    );
+
+    // Persist so future navigations are fast and consistent.
+    await profileService.saveLocalProfile(reconstructed);
+    return reconstructed;
+  }
+
+  Future<void> _navigateToAIPlanCreation() async {
+    try {
+      await DataManager.instance.ensureInitialized();
+
+      final profile = await _loadProfileForAiPlan();
+      if (!mounted) return;
+
+      if (profile == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please complete your profile/onboarding first.'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        context.go(AppRoutes.onboardingStep1);
+        return;
+      }
+
+      // Load onboarding data that the AI plan route expects
+      final progressResult =
+          await DataManager.instance.onboardingStore.getProgress(profile.id);
+      final progress = progressResult.data;
+
+      final step2 = progress?.steps['step2']?.data;
+      final step3 = progress?.steps['step3']?.data;
+      final step5 = progress?.steps['step5']?.data;
+      final stepMedical = progress?.steps['step_medical']?.data;
+
+      final goalRaw = step2?['goal']?.toString();
+      final targetWeight = (step2?['targetWeight'] as num?)?.toDouble();
+
+      final activeHours = (step3?['activeHours'] as num?)?.toDouble() ?? 2.0;
+      final activityLevel = _activityLevelFromHours(activeHours);
+
+      final country = (step5?['country'] ?? '').toString();
+      final province = step5?['province']?.toString();
+      final city = step5?['city']?.toString();
+      final region = step5?['region']?.toString();
+
+      final conditionsRaw = stepMedical?['conditions'];
+      final medicalConditions = (conditionsRaw is List)
+          ? conditionsRaw.map((e) => e.toString()).toList()
+          : <String>[];
+      final normalizedMedicalConditions =
+          medicalConditions.contains('None') ? <String>[] : medicalConditions;
+
+      final allergies = stepMedical?['allergies']?.toString();
+      final pastMedicalConditions =
+          stepMedical?['past_medical_conditions']?.toString();
+
+      context.push(
+        AppRoutes.aiDietPlan,
+        extra: <String, dynamic>{
+          'profile': profile,
+          // Keep the stored enum-like value if present; router has a fallback.
+          'healthGoal': goalRaw ?? 'healthyLiving',
+          'targetWeight': targetWeight,
+          'activityLevel': activityLevel,
+          'country': country,
+          'province': province,
+          'city': city,
+          'region': region,
+          'medicalConditions': normalizedMedicalConditions,
+          'allergies': allergies,
+          'pastMedicalConditions': pastMedicalConditions,
+        },
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Could not start AI plan: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  // Helper function to build the AppBar
+  Widget _buildAppBar() {
+    return AppBar(
+      title: const Text(
+        'Diet Plans',
+        style: TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: 24,
+          color: Colors.white,
+        ),
+      ),
+      backgroundColor: const Color(0xFF5DB075),
+      elevation: 0,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back, color: Colors.white),
+        onPressed: () {
           if (context.canPop()) {
             context.pop();
           } else {
             context.go(AppRoutes.home);
           }
-        }
-      },
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(
-        title: const Text(
-          'Diet Plans',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 24,
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              // Navigate to home if there's no route to pop
-              context.go(AppRoutes.home);
-            }
-          },
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _isLoading ? null : _loadDietPlans,
-            tooltip: 'Refresh',
-          ),
-        ],
+        },
       ),
-      body: SafeArea(
-        child: _buildBody(),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.refresh, color: Colors.white),
+          onPressed: _isLoading ? null : _loadDietPlans,
+          tooltip: 'Refresh',
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Container(
+        color: Colors.white,
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildAppBar(),
+              Expanded(child: _buildBody()),
+            ],
+          ),
+        ),
       ),
       floatingActionButton: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // AI Plan Button
           Container(
             margin: const EdgeInsets.only(bottom: 16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppColors.cardDarkBlue, AppColors.cardBlue],
+              ),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.cardDarkBlue.withOpacity(0.4),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
             child: FloatingActionButton(
+              heroTag: 'fab_ai_plan',
               onPressed: _navigateToAIPlanCreation,
-              backgroundColor: AppColors.primary,
+              backgroundColor: Colors.transparent,
+              elevation: 0,
               tooltip: 'Create AI Diet Plan',
               child: const Icon(Icons.auto_awesome, color: Colors.white),
             ),
           ),
-          // Regular Create Button
-          FloatingActionButton.extended(
-            onPressed: () {
-              context.push(AppRoutes.createDietPlan);
-            },
-            label: const Text('Create Plan'),
-            icon: const Icon(Icons.add),
-            backgroundColor: AppColors.primary,
-            tooltip: 'Create Manual Plan',
+          Container(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppColors.cardGreen, AppColors.primary],
+              ),
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.cardGreen.withOpacity(0.4),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: FloatingActionButton.extended(
+              heroTag: 'fab_create_manual',
+              onPressed: () {
+                context.push(AppRoutes.createDietPlan);
+              },
+              label: const Text('Create Plan', style: TextStyle(color: Colors.white)),
+              icon: const Icon(Icons.add, color: Colors.white),
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              tooltip: 'Create Manual Plan',
+            ),
           ),
         ],
-      ),
       ),
     );
   }
 
   Widget _buildBody() {
     if (_isLoading && _dietPlans.isEmpty) {
-      return _buildSkeletonLoading();
+      return _buildLoadingSkeleton();
     }
 
     if (_errorMessage != null) {
@@ -323,12 +498,13 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
+                  color: Colors.white,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 _errorMessage!,
-                style: const TextStyle(fontSize: 14),
+                style: const TextStyle(fontSize: 14, color: Colors.white70),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
@@ -363,6 +539,7 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
+                  color: Colors.white,
                 ),
               ),
               const SizedBox(height: 12),
@@ -371,7 +548,7 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
-                  color: Colors.grey,
+                  color: Colors.white70,
                 ),
               ),
               const SizedBox(height: 32),
@@ -422,13 +599,17 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
           padding: const EdgeInsets.all(16),
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Colors.white.withOpacity(0.1),
             borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.2),
+              width: 1,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+                color: const Color(0xFF5DB075).withOpacity(0.2),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
@@ -472,7 +653,7 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
     );
   }
 
-  Widget _buildSkeletonLoading() {
+  Widget _buildLoadingSkeleton() {
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: 3,
@@ -481,15 +662,12 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
           margin: const EdgeInsets.only(bottom: 16),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Colors.white.withOpacity(0.05),
             borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            border: Border.all(
+              color: Colors.white.withOpacity(0.1),
+              width: 1,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,7 +676,10 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
               Container(
                 height: 24,
                 width: 100,
-                color: Colors.grey[200],
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 margin: const EdgeInsets.only(bottom: 12),
               ),
               
@@ -506,7 +687,10 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
               Container(
                 height: 20,
                 width: 200,
-                color: Colors.grey[200],
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 margin: const EdgeInsets.only(bottom: 8),
               ),
               
@@ -514,7 +698,10 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
               Container(
                 height: 16,
                 width: double.infinity,
-                color: Colors.grey[200],
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 margin: const EdgeInsets.only(bottom: 12),
               ),
               
@@ -528,7 +715,10 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                     child: Container(
                       height: 32,
                       margin: const EdgeInsets.symmetric(horizontal: 4),
-                      color: Colors.grey[200],
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ),
@@ -540,7 +730,10 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
               Container(
                 height: 6,
                 width: double.infinity,
-                color: Colors.grey[200],
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(3),
+                ),
                 margin: const EdgeInsets.only(bottom: 4),
               ),
               
@@ -551,12 +744,18 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                   Container(
                     height: 12,
                     width: 80,
-                    color: Colors.grey[200],
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
                   ),
                   Container(
                     height: 12,
                     width: 40,
-                    color: Colors.grey[200],
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
                   ),
                 ],
               ),
@@ -577,10 +776,19 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.1),
+            gradient: const LinearGradient(
+              colors: [AppColors.cardOrange, AppColors.cardLightOrange],
+            ),
             shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.cardOrange.withOpacity(0.3),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
-          child: Icon(icon, size: 20, color: AppColors.primary),
+          child: Icon(icon, size: 20, color: Colors.white),
         ),
         const SizedBox(height: 8),
         Text(
@@ -588,13 +796,14 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
+            color: Colors.white,
           ),
         ),
         Text(
           label,
           style: TextStyle(
             fontSize: 12,
-            color: Colors.grey[600],
+            color: Colors.white.withOpacity(0.7),
           ),
         ),
       ],
@@ -610,7 +819,8 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
-      elevation: 4,
+      elevation: 0,
+      color: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
@@ -625,10 +835,23 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
         borderRadius: BorderRadius.circular(16),
         child: Container(
           decoration: BoxDecoration(
+            color: AppColors.cardGreen.withOpacity(0.3),
             borderRadius: BorderRadius.circular(16),
-            border: isActive
-                ? Border.all(color: AppColors.primary, width: 2)
-                : null,
+            border: Border.all(
+              color: isActive 
+                ? const Color.fromARGB(255, 49, 141, 75)
+                : AppColors.cardGreen,
+              width: isActive ? 2 : 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: isActive 
+                  ? const Color.fromARGB(255, 49, 141, 75).withOpacity(0.3)
+                  : AppColors.cardGreen.withOpacity(0.2),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -645,19 +868,28 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.green[100],
+                          gradient: const LinearGradient(
+                            colors: [AppColors.cardGreen, AppColors.primary],
+                          ),
                           borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.cardGreen.withOpacity(0.3),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
-                        child: Row(
+                        child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.check_circle,
-                                size: 12, color: Colors.green[800]),
-                            const SizedBox(width: 4),
+                                size: 12, color: Colors.white),
+                            SizedBox(width: 4),
                             Text(
                               'Active',
                               style: TextStyle(
-                                color: Colors.green[800],
+                                color: Colors.white,
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -673,22 +905,31 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.deepPurple[100],
+                          gradient: const LinearGradient(
+                            colors: [AppColors.cardDarkBlue, AppColors.cardBlue],
+                          ),
                           borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.cardDarkBlue.withOpacity(0.3),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
-                        child: Row(
+                        child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.auto_awesome,
                               size: 12,
-                              color: Colors.deepPurple[800],
+                              color: Colors.white,
                             ),
-                            const SizedBox(width: 4),
+                            SizedBox(width: 4),
                             Text(
                               'AI Generated',
                               style: TextStyle(
-                                color: Colors.deepPurple[800],
+                                color: Colors.white,
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -699,54 +940,77 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                     ],
                     const Spacer(),
                     PopupMenuButton<String>(
+                      icon: Icon(
+                        Icons.more_vert,
+                        color: Colors.white.withOpacity(0.9),
+                      ),
+                      color: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       onSelected: (value) async {
                         switch (value) {
-                          case 'edit':
-                            context
-                                .push('${AppRoutes.editDietPlan}/${plan.id}');
+                          case 'activate':
+                            await _toggleActivePlan(plan); // Use the unified toggle function
                             break;
-                          case 'toggle_active':
-                            await _toggleActivePlan(plan);
+                          case 'deactivate':
+                            await _toggleActivePlan(plan); // Use the unified toggle function
                             break;
                           case 'duplicate':
                             _duplicatePlan(context, plan);
                             break;
                           case 'delete':
-                            _showDeleteConfirmDialog(plan);
+                            _showDeleteConfirmDialog(plan); // Ensure this calls the correct delete method
                             break;
                           case 'view_meals':
                             _viewDietPlanMeals(context, plan);
                             break;
+                          // Add cases for edit if not handled by InkWell tap
+                          case 'edit':
+                            context.push('${AppRoutes.editDietPlan}/${plan.id}');
+                            break;
                         }
                       },
-                      itemBuilder: (BuildContext context) => [
-                        const PopupMenuItem<String>(
-                          value: 'edit',
-                          child: Row(
-                            children: [
-                              Icon(Icons.edit),
-                              SizedBox(width: 8),
-                              Text('Edit'),
-                            ],
+                      itemBuilder: (context) => [
+                        if (!isActive)
+                          const PopupMenuItem<String>(
+                            value: 'activate',
+                            child: Row(
+                              children: [
+                                Icon(Icons.check_circle, color: Colors.green),
+                                SizedBox(width: 8),
+                                Text('Activate'),
+                              ],
+                            ),
                           ),
-                        ),
-                        PopupMenuItem<String>(
-                          value: 'toggle_active',
-                          child: Row(
-                            children: [
-                              Icon(isActive ? Icons.pause : Icons.play_arrow),
-                              const SizedBox(width: 8),
-                              Text(isActive ? 'Deactivate' : 'Activate'),
-                            ],
+                        if (isActive)
+                          const PopupMenuItem<String>(
+                            value: 'deactivate',
+                            child: Row(
+                              children: [
+                                Icon(Icons.cancel, color: Colors.orange),
+                                SizedBox(width: 8),
+                                Text('Deactivate'),
+                              ],
+                            ),
                           ),
-                        ),
                         const PopupMenuItem<String>(
                           value: 'duplicate',
                           child: Row(
                             children: [
-                              Icon(Icons.copy),
+                              Icon(Icons.copy, color: Colors.blue),
                               SizedBox(width: 8),
                               Text('Duplicate'),
+                            ],
+                          ),
+                        ),
+                        const PopupMenuItem<String>(
+                          value: 'delete',
+                          child: Row(
+                            children: [
+                              Icon(Icons.delete, color: Colors.red),
+                              SizedBox(width: 8),
+                              Text('Delete'),
                             ],
                           ),
                         ),
@@ -760,17 +1024,16 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                             ],
                           ),
                         ),
-                        const PopupMenuItem<String>(
-                          value: 'delete',
-                          child: Row(
-                            children: [
-                              Icon(Icons.delete, color: Colors.red),
-                              SizedBox(width: 8),
-                              Text('Delete',
-                                  style: TextStyle(color: Colors.red)),
-                            ],
-                          ),
-                        ),
+                         const PopupMenuItem<String>(
+                           value: 'edit',
+                           child: Row(
+                             children: [
+                               Icon(Icons.edit),
+                               SizedBox(width: 8),
+                               Text('Edit'),
+                             ],
+                           ),
+                         ),
                       ],
                     ),
                   ],
@@ -784,6 +1047,7 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
                 ),
                 if (plan.description != null &&
@@ -793,7 +1057,7 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                     plan.description!,
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.grey[600],
+                      color: Colors.white.withOpacity(0.7),
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -841,7 +1105,7 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                             'Progress',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Colors.grey[600],
+                              color: Colors.white.withOpacity(0.7),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -850,6 +1114,7 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
+                              color: Colors.white,
                             ),
                           ),
                         ],
@@ -857,7 +1122,7 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                       const SizedBox(height: 4),
                       LinearProgressIndicator(
                         value: daysWithMeals / plan.days.length,
-                        backgroundColor: Colors.grey[200],
+                        backgroundColor: Colors.white.withOpacity(0.1),
                         valueColor: AlwaysStoppedAnimation<Color>(
                           plan.isActive ? AppColors.primary : Colors.grey[400]!,
                         ),
@@ -869,7 +1134,7 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                         '$daysWithMeals of ${plan.days.length} days planned',
                         style: TextStyle(
                           fontSize: 11,
-                          color: Colors.grey[500],
+                          color: Colors.white.withOpacity(0.5),
                         ),
                       ),
                     ],
@@ -884,14 +1149,14 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                     Icon(
                       Icons.calendar_today_outlined,
                       size: 14,
-                      color: Colors.grey[500],
+                      color: Colors.white.withOpacity(0.5),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       'Created ${_formatDate(plan.createdAt)}',
                       style: TextStyle(
                         fontSize: 12,
-                        color: Colors.grey[500],
+                        color: Colors.white.withOpacity(0.5),
                       ),
                     ),
                     const Spacer(),
@@ -900,7 +1165,7 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
                         'Updated ${_formatDate(plan.updatedAt)}',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.grey[500],
+                          color: Colors.white.withOpacity(0.5),
                         ),
                       ),
                   ],
@@ -923,10 +1188,10 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
         vertical: 6,
       ),
       decoration: BoxDecoration(
-        color: Colors.grey[50],
+        color: Colors.white.withOpacity(0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: Colors.grey[200]!,
+          color: Colors.white.withOpacity(0.2),
           width: 1,
         ),
       ),
@@ -936,14 +1201,14 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
           Icon(
             icon,
             size: 14,
-            color: Colors.grey[600],
+            color: Colors.white.withOpacity(0.7),
           ),
           const SizedBox(width: 4),
           Text(
             label,
             style: TextStyle(
               fontSize: 12,
-              color: Colors.grey[600],
+              color: Colors.white.withOpacity(0.7),
             ),
           ),
         ],
@@ -1074,6 +1339,24 @@ class _DietPlanScreenState extends State<DietPlanScreen> {
   void _navigateToAIMealDetail(DietPlan plan) {
     context.push('${AppRoutes.aiDietPlanMealDetail}/${plan.id}', extra: plan);
   }
+
+  // Added these helper methods for clarity in the PopupMenuButton
+  Future<void> _activatePlan(String planId) async {
+    // Find the plan to toggle its active status correctly
+    final planToActivate = _dietPlans.firstWhere((p) => p.id == planId);
+    await _toggleActivePlan(planToActivate);
+  }
+
+  Future<void> _deactivatePlan(String planId) async {
+    // Find the plan to toggle its active status correctly
+    final planToDeactivate = _dietPlans.firstWhere((p) => p.id == planId);
+    await _toggleActivePlan(planToDeactivate);
+  }
+
+  void _showDeleteConfirmation(BuildContext context, DietPlan plan) {
+    _showDeleteConfirmDialog(plan); // Reusing the existing dialog
+  }
+
 
   @override
   void dispose() {

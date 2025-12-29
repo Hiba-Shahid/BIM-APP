@@ -12,11 +12,9 @@ import 'utils/preferences_helper.dart';
 import 'widgets/responsive_utils.dart';
 
 void main() async {
-  // Ensure widget binding is initialized
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
-    // Initialize Supabase with proper error handling
     await SupabaseConfig.initialize();
     if (kDebugMode) {
       print('✅ Supabase initialized successfully');
@@ -26,11 +24,9 @@ void main() async {
       print('❌ Supabase initialization error: $e');
       print('⚠️  Continuing without Supabase - check your configuration');
     }
-    // Continue without Supabase for development
   }
 
   try {
-    // Initialize SharedPreferences
     await PreferencesHelper.init();
     if (kDebugMode) {
       print('✅ SharedPreferences initialized successfully');
@@ -39,7 +35,6 @@ void main() async {
     if (kDebugMode) {
       print('❌ SharedPreferences initialization error: $e');
     }
-    // Continue without SharedPreferences
   }
 
   runApp(const BIMApp());
@@ -50,15 +45,14 @@ class BIMApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Set system UI overlay style only for mobile platforms
     if (!kIsWeb) {
       try {
         SystemChrome.setSystemUIOverlayStyle(
           const SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
-            statusBarIconBrightness: Brightness.dark,
-            systemNavigationBarColor: Colors.white,
-            systemNavigationBarIconBrightness: Brightness.dark,
+            statusBarIconBrightness: Brightness.light,
+            systemNavigationBarColor: Color(0xFF8BA899), // Sage green
+            systemNavigationBarIconBrightness: Brightness.light,
           ),
         );
       } catch (e) {
@@ -75,7 +69,6 @@ class BIMApp extends StatelessWidget {
       child: Builder(
         builder: (context) {
           try {
-            // Initialize ResponsiveUtils
             ResponsiveUtils.init(context);
             print('✅ ResponsiveUtils initialized successfully');
           } catch (e) {
@@ -85,13 +78,9 @@ class BIMApp extends StatelessWidget {
           return MaterialApp.router(
             title: 'BIM - Body Intelligence & Meals',
             debugShowCheckedModeBanner: false,
-
-            // Theme configuration
             theme: AppTheme.lightTheme(),
             darkTheme: AppTheme.darkTheme(),
             themeMode: ThemeMode.system,
-
-            // Router configuration
             routerConfig: AppRouter.router,
           );
         },

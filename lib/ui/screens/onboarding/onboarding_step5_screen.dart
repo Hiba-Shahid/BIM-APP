@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../widgets/primary_button.dart';
 import '../../widgets/progress_indicator.dart' as custom;
-import '../../widgets/labeled_text_field.dart';
 import '../../../router/app_routes.dart';
 import '../../../data/data_manager.dart';
 import '../../../data/models/onboarding_models.dart';
@@ -46,7 +44,6 @@ class _OnboardingStep5ScreenState extends State<OnboardingStep5Screen> {
     super.initState();
     _loadPreviousData();
 
-    // Search listener for country
     _searchController.addListener(() {
       final query = _searchController.text.trim().toLowerCase();
       setState(() {
@@ -201,22 +198,47 @@ class _OnboardingStep5ScreenState extends State<OnboardingStep5Screen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      appBar: AppBar(
-        title: const Text('Where are you located?'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.onboardingStep4),
-        ),
-      ),
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD4E5DE),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: const Color(0xFF6B9F8F).withOpacity(0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: Color(0xFF2C5446)),
+                      onPressed: () => context.go(AppRoutes.onboardingStep4),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  const Expanded(
+                    child: Text(
+                      'Where are you located?',
+                      style: TextStyle(
+                        color: Color(0xFF2C5446),
+                        fontSize: 24,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             const Padding(
-              padding: EdgeInsets.all(24),
+              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               child: custom.ProgressIndicator(
                 currentStep: 5,
-                totalSteps: 7,
+                totalSteps: 6,
               ),
             ),
             Expanded(
@@ -231,34 +253,57 @@ class _OnboardingStep5ScreenState extends State<OnboardingStep5Screen> {
                       child: Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
+                          gradient: _isLocationDetected
+                              ? const LinearGradient(
+                                  colors: [
+                                    Color(0xFF6B9F8F),
+                                    Color(0xFF4A7C6D),
+                                  ],
+                                )
+                              : null,
                           color: _isLocationDetected
-                              ? theme.colorScheme.primary.withOpacity(0.1)
-                              : theme.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(16),
+                              ? null
+                              : const Color(0xFFD4E5DE),
+                          borderRadius: BorderRadius.circular(20),
                           border: Border.all(
                             color: _isLocationDetected
-                                ? theme.colorScheme.primary
-                                : theme.colorScheme.outline.withOpacity(0.3),
+                                ? const Color(0xFF6B9F8F)
+                                : const Color(0xFFD4E5DE),
                             width: _isLocationDetected ? 2 : 1,
                           ),
+                          boxShadow: _isLocationDetected
+                              ? [
+                                  BoxShadow(
+                                    color: const Color(0xFF6B9F8F).withOpacity(0.3),
+                                    blurRadius: 20,
+                                    offset: const Offset(0, 8),
+                                  ),
+                                ]
+                              : null,
                         ),
                         child: Row(
                           children: [
                             Container(
-                              width: 48,
-                              height: 48,
+                              width: 56,
+                              height: 56,
                               decoration: BoxDecoration(
+                                gradient: _isLocationDetected
+                                    ? const LinearGradient(
+                                        colors: [
+                                          Color(0xFF6B9F8F),
+                                          Color(0xFF4A7C6D),
+                                        ],
+                                      )
+                                    : null,
                                 color: _isLocationDetected
-                                    ? theme.colorScheme.primary
-                                    : theme.colorScheme.primary.withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(12),
+                                    ? null
+                                    : const Color(0xFFD4E5DE).withOpacity(0.6),
+                                borderRadius: BorderRadius.circular(14),
                               ),
                               child: Icon(
                                 Icons.my_location,
-                                color: _isLocationDetected
-                                    ? Colors.white
-                                    : theme.colorScheme.primary,
-                                size: 24,
+                                color: _isLocationDetected ? Colors.white : const Color(0xFF2C5446),
+                                size: 28,
                               ),
                             ),
                             const SizedBox(width: 16),
@@ -266,54 +311,53 @@ class _OnboardingStep5ScreenState extends State<OnboardingStep5Screen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
+                                  const Text(
                                     'Detect automatically',
-                                    style: theme.textTheme.titleMedium?.copyWith(
-                                      color: _isLocationDetected
-                                          ? theme.colorScheme.primary
-                                          : theme.colorScheme.onSurface,
+                                    style: TextStyle(
+                                      color: Color(0xFF2C5446),
+                                      fontSize: 16,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
+                                  const SizedBox(height: 6),
                                   _isDetectingLocation
                                       ? Row(
                                           children: [
-                                            SizedBox(
-                                              width: 16,
-                                              height: 16,
+                                            const SizedBox(
+                                              width: 14,
+                                              height: 14,
                                               child: CircularProgressIndicator(
                                                 strokeWidth: 2,
-                                                color: theme.colorScheme.primary,
+                                                color: Color(0xFF6B9F8F),
                                               ),
                                             ),
                                             const SizedBox(width: 8),
-                                            Text('Detecting location...',
-                                                style: theme.textTheme.bodyMedium
-                                                    ?.copyWith(
-                                                  color: theme.colorScheme.primary,
-                                                )),
+                                            Text(
+                                              'Detecting location...',
+                                              style: TextStyle(
+                                                color: const Color(0xFF2C5446).withOpacity(0.7),
+                                                fontSize: 13,
+                                              ),
+                                            ),
                                           ],
                                         )
                                       : Text(
                                           _isLocationDetected
                                               ? '${_cityController.text.isNotEmpty ? '${_cityController.text}, ' : ''}${_searchController.text}'
                                               : 'Use GPS to find your location',
-                                          style: theme.textTheme.bodyMedium
-                                              ?.copyWith(
-                                            color: _isLocationDetected
-                                                ? theme.colorScheme.primary
-                                                : theme.colorScheme.onSurfaceVariant,
+                                          style: TextStyle(
+                                            color: const Color(0xFF2C5446).withOpacity(0.6),
+                                            fontSize: 13,
                                           ),
                                         ),
                                 ],
                               ),
                             ),
                             if (_isLocationDetected)
-                              Icon(
+                              const Icon(
                                 Icons.check_circle,
-                                color: theme.colorScheme.primary,
-                                size: 24,
+                                color: Color(0xFF6B9F8F),
+                                size: 28,
                               ),
                           ],
                         ),
@@ -322,37 +366,79 @@ class _OnboardingStep5ScreenState extends State<OnboardingStep5Screen> {
                     const SizedBox(height: 32),
                     Row(
                       children: [
-                        Expanded(child: Divider(color: theme.dividerColor)),
+                        Expanded(
+                          child: Divider(
+                            color: const Color(0xFF6B9F8F).withOpacity(0.2),
+                            thickness: 1,
+                          ),
+                        ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Text(
                             'or',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                            style: TextStyle(
+                              color: const Color(0xFF2C5446).withOpacity(0.5),
+                              fontSize: 14,
                             ),
                           ),
                         ),
-                        Expanded(child: Divider(color: theme.dividerColor)),
+                        Expanded(
+                          child: Divider(
+                            color: const Color(0xFF6B9F8F).withOpacity(0.2),
+                            thickness: 1,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 32),
-                    // COUNTRY TEXTFIELD
-                    LabeledTextField(
-                      label: 'Country',
-                      hintText: 'Enter your country',
-                      leadingIcon: Icons.flag,
-                      controller: _searchController,
+                    Text(
+                      'Country',
+                      style: TextStyle(
+                        color: const Color(0xFF2C5446).withOpacity(0.9),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    // COUNTRY LIST
+                    const SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD4E5DE),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: const Color(0xFF6B9F8F).withOpacity(0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: TextField(
+                        controller: _searchController,
+                        style: const TextStyle(color: Color(0xFF2C5446)),
+                        decoration: InputDecoration(
+                          hintText: 'Enter your country',
+                          hintStyle: TextStyle(
+                            color: const Color(0xFF2C5446).withOpacity(0.4),
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
+                          prefixIcon: Icon(
+                            Icons.flag,
+                            color: const Color(0xFF2C5446).withOpacity(0.6),
+                          ),
+                        ),
+                      ),
+                    ),
                     if (hasSearchedCountry && _filteredCountries.isNotEmpty)
                       Container(
-                        margin: const EdgeInsets.only(top: 8),
+                        margin: const EdgeInsets.only(top: 12),
                         constraints: const BoxConstraints(maxHeight: 250),
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(12),
+                          color: const Color(0xFFD4E5DE),
+                          borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: theme.colorScheme.outline.withOpacity(0.2),
+                            color: const Color(0xFF6B9F8F).withOpacity(0.3),
+                            width: 1,
                           ),
                         ),
                         child: ListView.separated(
@@ -360,7 +446,7 @@ class _OnboardingStep5ScreenState extends State<OnboardingStep5Screen> {
                           itemCount: _filteredCountries.length,
                           separatorBuilder: (context, index) => Divider(
                             height: 1,
-                            color: theme.dividerColor.withOpacity(0.4),
+                            color: const Color(0xFF6B9F8F).withOpacity(0.1),
                           ),
                           itemBuilder: (context, index) {
                             final country = _filteredCountries[index];
@@ -370,20 +456,20 @@ class _OnboardingStep5ScreenState extends State<OnboardingStep5Screen> {
                             return ListTile(
                               title: Text(
                                 country,
-                                style: theme.textTheme.bodyMedium?.copyWith(
+                                style: TextStyle(
                                   color: isSelected
-                                      ? theme.colorScheme.primary
-                                      : theme.colorScheme.onSurface,
+                                      ? const Color(0xFF6B9F8F)
+                                      : const Color(0xFF2C5446),
                                   fontWeight: isSelected
                                       ? FontWeight.w600
                                       : FontWeight.normal,
                                 ),
                               ),
                               trailing: isSelected
-                                  ? Icon(
+                                  ? const Icon(
                                       Icons.check_circle,
-                                      color: theme.colorScheme.primary,
-                                      size: 20,
+                                      color: Color(0xFF6B9F8F),
+                                      size: 22,
                                     )
                                   : null,
                               onTap: () {
@@ -398,16 +484,74 @@ class _OnboardingStep5ScreenState extends State<OnboardingStep5Screen> {
                         ),
                       ),
                     const SizedBox(height: 16),
-                    LabeledTextField(
-                      label: 'Province',
-                      hintText: 'e.g. Sindh (optional)',
-                      controller: _provinceController,
+                    Text(
+                      'Province',
+                      style: TextStyle(
+                        color: const Color(0xFF2C5446).withOpacity(0.9),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                    const SizedBox(height: 12),
-                    LabeledTextField(
-                      label: 'City',
-                      hintText: 'e.g. Karachi (optional)',
-                      controller: _cityController,
+                    const SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD4E5DE),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: const Color(0xFF6B9F8F).withOpacity(0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: TextField(
+                        controller: _provinceController,
+                        style: const TextStyle(color: Color(0xFF2C5446)),
+                        decoration: InputDecoration(
+                          hintText: 'e.g. Sindh (optional)',
+                          hintStyle: TextStyle(
+                            color: const Color(0xFF2C5446).withOpacity(0.4),
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'City',
+                      style: TextStyle(
+                        color: const Color(0xFF2C5446).withOpacity(0.9),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD4E5DE),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: const Color(0xFF6B9F8F).withOpacity(0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: TextField(
+                        controller: _cityController,
+                        style: const TextStyle(color: Color(0xFF2C5446)),
+                        decoration: InputDecoration(
+                          hintText: 'e.g. Karachi (optional)',
+                          hintStyle: TextStyle(
+                            color: const Color(0xFF2C5446).withOpacity(0.4),
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 24),
                   ],
@@ -419,19 +563,78 @@ class _OnboardingStep5ScreenState extends State<OnboardingStep5Screen> {
               child: Row(
                 children: [
                   Expanded(
-                    child: PrimaryButton(
-                      text: 'Back',
-                      onPressed: () => context.go(AppRoutes.onboardingStep4),
-                      type: ButtonType.text,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD4E5DE),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: const Color(0xFF6B9F8F).withOpacity(0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: TextButton(
+                        onPressed: () => context.go(AppRoutes.onboardingStep4),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        child: const Text(
+                          'Back',
+                          style: TextStyle(
+                            color: Color(0xFF2C5446),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     flex: 2,
-                    child: PrimaryButton(
-                      text: 'Next',
-                      onPressed: _canProceed ? _next : null,
-                      type: ButtonType.filled,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: _canProceed
+                            ? const LinearGradient(
+                                colors: [
+                                  Color(0xFF6B9F8F),
+                                  Color(0xFF4A7C6D),
+                                ],
+                              )
+                            : null,
+                        color: _canProceed
+                            ? null
+                            : const Color(0xFFD4E5DE),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: _canProceed
+                            ? [
+                                BoxShadow(
+                                  color: const Color(0xFF6B9F8F).withOpacity(0.4),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: TextButton(
+                        onPressed: _canProceed ? _next : null,
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        child: Text(
+                          'Next',
+                          style: TextStyle(
+                            color: _canProceed ? Colors.white : const Color(0xFF2C5446),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],

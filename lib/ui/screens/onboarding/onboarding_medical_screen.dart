@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../widgets/primary_button.dart';
-import '../../widgets/progress_indicator.dart' as custom;
 import '../../../router/app_routes.dart';
 import '../../../data/data_manager.dart';
 import '../../../data/models/onboarding_models.dart';
+import '../../../theme/app_colors.dart';
 
 class OnboardingMedicalScreen extends StatefulWidget {
   const OnboardingMedicalScreen({super.key});
 
   @override
-  State<OnboardingMedicalScreen> createState() => _OnboardingMedicalScreenState();
+  State<OnboardingMedicalScreen> createState() =>
+      _OnboardingMedicalScreenState();
 }
 
 class _OnboardingMedicalScreenState extends State<OnboardingMedicalScreen> {
@@ -28,8 +28,10 @@ class _OnboardingMedicalScreenState extends State<OnboardingMedicalScreen> {
   ];
 
   final Set<String> _selectedConditions = {};
+
   final _pastController = TextEditingController();
   final _allergiesController = TextEditingController();
+  final _foodPreferencesController = TextEditingController();
 
   @override
   void initState() {
@@ -38,29 +40,25 @@ class _OnboardingMedicalScreenState extends State<OnboardingMedicalScreen> {
   }
 
   Future<void> _loadPreviousData() async {
-    try {
-      await DataManager.instance.ensureInitialized();
-      final progressResult = await DataManager.instance.onboardingStore.getProgress('user_1');
-      if (progressResult.isSuccess && progressResult.data != null) {
-        final progress = progressResult.data!;
-        final step = progress.steps['step_medical'];
-        if (step != null && step.data != null) {
-          final data = step.data!;
-          final List<dynamic>? conds = data['conditions'];
-          if (conds != null) {
-            setState(() {
-              _selectedConditions.addAll(conds.map((e) => e.toString()));
-            });
-          }
+    await DataManager.instance.ensureInitialized();
+    final result =
+        await DataManager.instance.onboardingStore.getProgress('user_1');
 
-          setState(() {
-            _pastController.text = data['past_medical_conditions'] ?? '';
-            _allergiesController.text = data['allergies'] ?? '';
-          });
-        }
+    if (result.isSuccess && result.data != null) {
+      final step = result.data!.steps['step_medical'];
+      if (step?.data != null) {
+        final data = step!.data!;
+        setState(() {
+          final conds = data['conditions'] as List<dynamic>?;
+          if (conds != null) {
+            _selectedConditions.addAll(conds.map((e) => e.toString()));
+          }
+          _pastController.text = data['past_medical_conditions'] ?? '';
+          _allergiesController.text = data['allergies'] ?? '';
+          _foodPreferencesController.text =
+              data['food_preferences'] ?? '';
+        });
       }
-    } catch (e) {
-      // ignore load errors for now
     }
   }
 
@@ -68,196 +66,218 @@ class _OnboardingMedicalScreenState extends State<OnboardingMedicalScreen> {
   void dispose() {
     _pastController.dispose();
     _allergiesController.dispose();
+    _foodPreferencesController.dispose();
     super.dispose();
   }
 
   void _toggleCondition(String cond) {
     setState(() {
       if (cond == 'None') {
-        if (_selectedConditions.contains('None')) {
-          _selectedConditions.remove('None');
-        } else {
-          _selectedConditions.clear();
-          _selectedConditions.add('None');
-        }
+        _selectedConditions
+          ..clear()
+          ..add('None');
       } else {
         _selectedConditions.remove('None');
-        if (_selectedConditions.contains(cond)) {
-          _selectedConditions.remove(cond);
-        } else {
-          _selectedConditions.add(cond);
-        }
+        _selectedConditions.contains(cond)
+            ? _selectedConditions.remove(cond)
+            : _selectedConditions.add(cond);
       }
     });
   }
 
-  bool get _canProceed => true; // medical info is optional in itself
-
   void _saveData() {
-    try {
-      DataManager.instance.ensureInitialized().then((_) {
-        final stepData = {
+    DataManager.instance.onboardingStore.updateStep(
+      'user_1',
+      'step_medical',
+      OnboardingStep(
+        id: 'step_medical',
+        title: 'Medical Background',
+        description: 'Medical conditions, allergies & food preferences',
+        type: OnboardingStepType.healthMetrics,
+        isCompleted: true,
+        data: {
           'conditions': _selectedConditions.toList(),
-          'past_medical_conditions': _pastController.text.trim().isEmpty
-              ? null
-              : _pastController.text.trim(),
+          'past_medical_conditions':
+              _pastController.text.trim().isEmpty
+                  ? null
+                  : _pastController.text.trim(),
           'allergies': _allergiesController.text.trim().isEmpty
               ? null
               : _allergiesController.text.trim(),
-        };
-
-        DataManager.instance.onboardingStore.updateStep(
-          'user_1',
-          'step_medical',
-          OnboardingStep(
-            id: 'step_medical',
-            title: 'Medical Background',
-            description: 'Tell us about any medical conditions and allergies',
-            type: OnboardingStepType.healthMetrics,
-            data: stepData,
-            isCompleted: true,
-          ),
-        );
-      });
-    } catch (e) {
-      // ignore for now
-    }
+          'food_preferences':
+              _foodPreferencesController.text.trim().isEmpty
+                  ? null
+                  : _foodPreferencesController.text.trim(),
+        },
+      ),
+    );
   }
 
   void _next() {
     _saveData();
-    context.go(AppRoutes.onboardingStep6);
+    context.go(AppRoutes.onboardingSummary);
+  }
+
+  Widget _conditionTile(String cond) {
+    final selected = _selectedConditions.contains(cond);
+
+    return InkWell(
+      onTap: () => _toggleCondition(cond),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: selected
+              ? AppColors.primary.withOpacity(0.08)
+              : AppColors.backgroundLight,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.cardBorder,
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                cond,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+            if (selected)
+              const Icon(
+                Icons.check_circle,
+                size: 18,
+                color: AppColors.primary,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String text) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textPrimary,
+      ),
+    );
+  }
+
+  Widget _inputBox({
+    required TextEditingController controller,
+    required String hint,
+    int maxLines = 3,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.backgroundLight,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.cardBorder),
+      ),
+      child: TextField(
+        controller: controller,
+        maxLines: maxLines,
+        decoration: InputDecoration(
+          hintText: hint,
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.all(16),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      appBar: AppBar(
-        title: const Text('Medical Background'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.onboardingStep5),
-        ),
-      ),
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Column(
           children: [
-            const Padding(
-              padding: EdgeInsets.all(24),
-              child: custom.ProgressIndicator(
-                currentStep: 6,
-                totalSteps: 7,
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => context.pop(),
+                    icon: const Icon(Icons.arrow_back),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Medical Background',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ),
-            // Scrollable content
+
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.all(20),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 8),
-                    Text(
-                      'Do you currently have any of the following conditions?',
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: _conditions.map((cond) {
-                        final selected = _selectedConditions.contains(cond);
-                        return ChoiceChip(
-                          label: Text(cond),
-                          selected: selected,
-                          onSelected: (_) => _toggleCondition(cond),
-                          selectedColor: theme.colorScheme.primary.withOpacity(0.12),
-                          backgroundColor: theme.colorScheme.surface,
-                        );
-                      }).toList(),
-                    ),
-
-                    const SizedBox(height: 18),
-
-                    Text(
-                      'Past medical conditions (optional)',
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _pastController,
-                      maxLines: 3,
-                      decoration: InputDecoration(
-                        hintText: 'Describe past conditions, surgeries, etc. (optional)',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                      ),
-                    ),
-
+                    _sectionTitle('Existing medical conditions'),
                     const SizedBox(height: 12),
 
-                    Text(
-                      'Allergies',
-                      style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _allergiesController,
-                      maxLines: 2,
-                      decoration: InputDecoration(
-                        hintText: 'e.g. nuts, dairy, gluten, eggs (optional)',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    Text(
-                      'Why needed?',
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'We use this information to avoid suggesting foods that could be harmful or trigger allergies in your diet plan.',
-                      style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
+                    ..._conditions.map((c) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: _conditionTile(c),
+                        )),
 
                     const SizedBox(height: 24),
+                    _sectionTitle('Past medical history (optional)'),
+                    const SizedBox(height: 10),
+                    _inputBox(
+                      controller: _pastController,
+                      hint: 'Surgeries, treatments, hospitalizations…',
+                    ),
+
+                    const SizedBox(height: 20),
+                    _sectionTitle('Allergies (optional)'),
+                    const SizedBox(height: 10),
+                    _inputBox(
+                      controller: _allergiesController,
+                      hint: 'Food, medicine, environmental allergies…',
+                    ),
+
+                    const SizedBox(height: 20),
+                    _sectionTitle('Food likes / dislikes (optional)'),
+                    const SizedBox(height: 10),
+                    _inputBox(
+                      controller: _foodPreferencesController,
+                      hint:
+                          'e.g. Likes spicy food, dislikes dairy, vegetarian…',
+                    ),
+
+                    const SizedBox(height: 40),
                   ],
                 ),
               ),
             ),
 
-            // Fixed buttons at bottom
             Padding(
-              padding: const EdgeInsets.all(24),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: PrimaryButton(
-                      text: 'Back',
-                      onPressed: () => context.go(AppRoutes.onboardingStep5),
-                      type: ButtonType.text,
+              padding: const EdgeInsets.all(20),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _next,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    flex: 2,
-                    child: PrimaryButton(
-                      text: 'Next',
-                      onPressed: _canProceed ? _next : null,
-                      type: ButtonType.filled,
-                    ),
-                  ),
-                ],
+                  child: const Text('Continue'),
+                ),
               ),
             ),
           ],

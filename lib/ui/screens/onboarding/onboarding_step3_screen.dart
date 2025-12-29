@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../widgets/primary_button.dart';
 import '../../widgets/progress_indicator.dart' as custom;
 import '../../../router/app_routes.dart';
 import '../../../data/data_manager.dart';
 import '../../../data/models/onboarding_models.dart';
+import '../../../theme/app_colors.dart';
 
 class OnboardingStep3Screen extends StatefulWidget {
   const OnboardingStep3Screen({super.key});
@@ -35,9 +35,7 @@ class _OnboardingStep3ScreenState extends State<OnboardingStep3Screen> {
           setState(() {
             _activeHours = step3Data.data!['activeHours'] ?? 2.0;
           });
-        } else {
         }
-      } else {
       }
     } catch (e) {
       print('Error loading onboarding data: $e');
@@ -53,12 +51,11 @@ class _OnboardingStep3ScreenState extends State<OnboardingStep3Screen> {
   }
 
   Color _getActivityColor(double hours) {
-    final theme = Theme.of(context);
-    if (hours <= 1) return Colors.grey;
-    if (hours <= 3) return Colors.orange;
-    if (hours <= 6) return theme.colorScheme.primary;
-    if (hours <= 10) return Colors.green;
-    return Colors.purple;
+    if (hours <= 1) return AppColors.textSecondary;
+    if (hours <= 3) return AppColors.cardOrange;
+    if (hours <= 6) return AppColors.primary;
+    if (hours <= 10) return AppColors.secondary;
+    return AppColors.tertiary;
   }
 
   void _saveData() {
@@ -94,23 +91,47 @@ class _OnboardingStep3ScreenState extends State<OnboardingStep3Screen> {
     final theme = Theme.of(context);
     
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      appBar: AppBar(
-        title: const Text('Active level'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.onboardingStep2),
-        ),
-      ),
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Column(
           children: [
-            // Progress indicator
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.backgroundLight,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.cardBorder,
+                        width: 1,
+                      ),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+                      onPressed: () => context.go(AppRoutes.onboardingStep2),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      'Active level',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            
             const Padding(
-              padding: EdgeInsets.all(24),
+              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               child: custom.ProgressIndicator(
                 currentStep: 3,
-                totalSteps: 7,
+                totalSteps: 6,
               ),
             ),
             
@@ -122,20 +143,31 @@ class _OnboardingStep3ScreenState extends State<OnboardingStep3Screen> {
                   children: [
                     const SizedBox(height: 40),
                     
-                    // Activity Hours Display
                     Center(
                       child: Column(
                         children: [
                           Container(
-                            width: 120,
-                            height: 120,
+                            width: 160,
+                            height: 160,
                             decoration: BoxDecoration(
-                              color: _getActivityColor(_activeHours).withOpacity(0.1),
+                              gradient: LinearGradient(
+                                colors: [
+                                  _getActivityColor(_activeHours).withOpacity(0.3),
+                                  _getActivityColor(_activeHours).withOpacity(0.1),
+                                ],
+                              ),
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: _getActivityColor(_activeHours),
                                 width: 3,
                               ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: _getActivityColor(_activeHours).withOpacity(0.4),
+                                  blurRadius: 30,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
                             ),
                             child: Center(
                               child: Column(
@@ -143,15 +175,17 @@ class _OnboardingStep3ScreenState extends State<OnboardingStep3Screen> {
                                 children: [
                                   Text(
                                     '${_activeHours.toInt()}',
-                                    style: theme.textTheme.headlineLarge?.copyWith(
-                                      color: _getActivityColor(_activeHours),
+                                    style: const TextStyle(
+                                      fontSize: 56,
                                       fontWeight: FontWeight.bold,
+                                      color: AppColors.textDark,
                                     ),
                                   ),
                                   Text(
                                     'hours',
-                                    style: theme.textTheme.bodyMedium?.copyWith(
-                                      color: _getActivityColor(_activeHours),
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: AppColors.textSecondary.withOpacity(0.8),
                                     ),
                                   ),
                                 ],
@@ -160,19 +194,26 @@ class _OnboardingStep3ScreenState extends State<OnboardingStep3Screen> {
                           ),
                           const SizedBox(height: 24),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                             decoration: BoxDecoration(
-                              color: _getActivityColor(_activeHours).withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(20),
+                              gradient: LinearGradient(
+                                colors: [
+                                  _getActivityColor(_activeHours).withOpacity(0.3),
+                                  _getActivityColor(_activeHours).withOpacity(0.2),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(24),
                               border: Border.all(
-                                color: _getActivityColor(_activeHours).withOpacity(0.3),
+                                color: _getActivityColor(_activeHours).withOpacity(0.5),
+                                width: 1.5,
                               ),
                             ),
                             child: Text(
                               _getActivityLevel(_activeHours),
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: _getActivityColor(_activeHours),
-                                fontWeight: FontWeight.w500,
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),
@@ -182,14 +223,14 @@ class _OnboardingStep3ScreenState extends State<OnboardingStep3Screen> {
                     
                     const SizedBox(height: 60),
                     
-                    // Slider
                     SliderTheme(
-                      data: theme.sliderTheme.copyWith(
+                      data: SliderTheme.of(context).copyWith(
                         activeTrackColor: _getActivityColor(_activeHours),
+                        inactiveTrackColor: AppColors.backgroundLight,
                         thumbColor: _getActivityColor(_activeHours),
-                        overlayColor: _getActivityColor(_activeHours).withOpacity(0.2),
-                        trackHeight: 6,
-                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 14),
+                        overlayColor: _getActivityColor(_activeHours).withOpacity(0.3),
+                        trackHeight: 8,
+                        thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 16),
                       ),
                       child: Slider(
                         value: _activeHours,
@@ -204,7 +245,6 @@ class _OnboardingStep3ScreenState extends State<OnboardingStep3Screen> {
                       ),
                     ),
                     
-                    // Slider labels
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: Row(
@@ -212,14 +252,16 @@ class _OnboardingStep3ScreenState extends State<OnboardingStep3Screen> {
                         children: [
                           Text(
                             '0h',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                            style: TextStyle(
+                              color: AppColors.textSecondary.withOpacity(0.6),
+                              fontSize: 13,
                             ),
                           ),
                           Text(
                             '12h',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
+                            style: TextStyle(
+                              color: AppColors.textSecondary.withOpacity(0.6),
+                              fontSize: 13,
                             ),
                           ),
                         ],
@@ -228,17 +270,16 @@ class _OnboardingStep3ScreenState extends State<OnboardingStep3Screen> {
                     
                     const SizedBox(height: 40),
                     
-                    // Activity level chips
                     Wrap(
                       alignment: WrapAlignment.center,
                       spacing: 12,
-                      runSpacing: 8,
-                        children: [
-                        _buildActivityChip('Sedentary', Colors.grey, 0.5),
-                        _buildActivityChip('Light', Colors.orange, 2.0),
-                        _buildActivityChip('Moderate', theme.colorScheme.primary, 4.5),
-                        _buildActivityChip('Intense', Colors.green, 8.0),
-                        _buildActivityChip('Athlete', Colors.purple, 11.0),
+                      runSpacing: 12,
+                      children: [
+                        _buildActivityChip('Sedentary', AppColors.textSecondary, 0.5),
+                        _buildActivityChip('Light', AppColors.cardOrange, 2.0),
+                        _buildActivityChip('Moderate', AppColors.primary, 4.5),
+                        _buildActivityChip('Intense', AppColors.secondary, 8.0),
+                        _buildActivityChip('Athlete', AppColors.tertiary, 11.0),
                       ],
                     ),
                     
@@ -248,25 +289,76 @@ class _OnboardingStep3ScreenState extends State<OnboardingStep3Screen> {
               ),
             ),
             
-            // Bottom buttons
             Padding(
               padding: const EdgeInsets.all(24),
               child: Row(
                 children: [
                   Expanded(
-                    child: PrimaryButton(
-                      text: 'Back',
-                      onPressed: () => context.go(AppRoutes.onboardingStep2),
-                      type: ButtonType.text,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.backgroundLight,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppColors.cardBorder,
+                          width: 1,
+                        ),
+                      ),
+                      child: TextButton(
+                        onPressed: () => context.go(AppRoutes.onboardingStep2),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        child: const Text(
+                          'Back',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     flex: 2,
-                    child: PrimaryButton(
-                      text: 'Next',
-                      onPressed: _next,
-                      type: ButtonType.filled,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [
+                            AppColors.primary,
+                            AppColors.secondary,
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withOpacity(0.4),
+                            blurRadius: 20,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: TextButton(
+                        onPressed: _next,
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        child: const Text(
+                          'Next',
+                          style: TextStyle(
+                            color: AppColors.textLight,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -279,7 +371,6 @@ class _OnboardingStep3ScreenState extends State<OnboardingStep3Screen> {
   }
 
   Widget _buildActivityChip(String label, Color color, double hours) {
-    final theme = Theme.of(context);
     final isSelected = _activeHours <= hours + 1.5 && _activeHours >= hours - 1.5;
     
     return GestureDetector(
@@ -288,20 +379,31 @@ class _OnboardingStep3ScreenState extends State<OnboardingStep3Screen> {
           _activeHours = hours;
         });
       },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? color.withOpacity(0.2) : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
+          gradient: isSelected
+              ? LinearGradient(
+                  colors: [
+                    color.withOpacity(0.4),
+                    color.withOpacity(0.2),
+                  ],
+                )
+              : null,
+          color: isSelected ? null : AppColors.backgroundLight,
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? color : theme.colorScheme.outline.withOpacity(0.3),
+            color: isSelected ? color : AppColors.cardBorder,
+            width: isSelected ? 1.5 : 1,
           ),
         ),
         child: Text(
           label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: isSelected ? color : theme.colorScheme.onSurfaceVariant,
-            fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
+          style: TextStyle(
+            color: isSelected ? color : AppColors.textSecondary,
+            fontSize: 13,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
           ),
         ),
       ),

@@ -382,17 +382,9 @@ class UserProfileProvider extends ChangeNotifier {
     try {
       await _profileService.logoutFromServer();
 
-      // Clear all local data including onboarding data
+      // Sign out locally but preserve user-created data (diet plans, onboarding)
       _profile = null;
       _cancelEditing();
-      
-      // Clear onboarding data from DataManager
-      try {
-        await DataManager.instance.ensureInitialized();
-        await DataManager.instance.onboardingStore.clearAll();
-      } catch (e) {
-        print('Error clearing onboarding data: $e');
-      }
       
       _setLoadingState(ProfileLoadingState.initial);
       _setUpdateState(ProfileUpdateState.idle);

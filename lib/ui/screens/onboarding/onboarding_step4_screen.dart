@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../widgets/primary_button.dart';
 import '../../widgets/progress_indicator.dart' as custom;
 import '../../widgets/segmented_control.dart';
 import '../../../router/app_routes.dart';
 import '../../../data/data_manager.dart';
 import '../../../data/models/onboarding_models.dart';
+import '../../../theme/app_colors.dart';
 
 enum DietType { vegetarian, nonVegetarian }
 
@@ -44,9 +44,7 @@ class _OnboardingStep4ScreenState extends State<OnboardingStep4Screen> {
               );
             }
           });
-        } else {
         }
-      } else {
       }
     } catch (e) {
       print('Error loading onboarding data: $e');
@@ -90,23 +88,47 @@ class _OnboardingStep4ScreenState extends State<OnboardingStep4Screen> {
     final theme = Theme.of(context);
     
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
-      appBar: AppBar(
-        title: const Text('Diet type'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => context.go(AppRoutes.onboardingStep3),
-        ),
-      ),
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Column(
           children: [
-            // Progress indicator
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.backgroundLight,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.cardBorder,
+                        width: 1,
+                      ),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
+                      onPressed: () => context.go(AppRoutes.onboardingStep3),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      'Diet type',
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            
             const Padding(
-              padding: EdgeInsets.all(24),
+              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               child: custom.ProgressIndicator(
                 currentStep: 4,
-                totalSteps: 7,
+                totalSteps: 6,
               ),
             ),
             
@@ -118,26 +140,40 @@ class _OnboardingStep4ScreenState extends State<OnboardingStep4Screen> {
                   children: [
                     const SizedBox(height: 40),
                     
-                    // Diet type illustration
                     Center(
                       child: Container(
-                        width: 120,
-                        height: 120,
+                        width: 140,
+                        height: 140,
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.primary.withOpacity(0.1),
+                          gradient: LinearGradient(
+                            colors: [
+                              AppColors.primary.withOpacity(0.3),
+                              AppColors.secondary.withOpacity(0.2),
+                            ],
+                          ),
                           shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.primary.withOpacity(0.5),
+                            width: 2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primary.withOpacity(0.3),
+                              blurRadius: 30,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
                         ),
-                        child: Icon(
+                        child: const Icon(
                           Icons.restaurant_menu,
-                          size: 48,
-                          color: theme.colorScheme.primary,
+                          size: 64,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
                     
                     const SizedBox(height: 40),
                     
-                    // Diet type selection
                     SegmentedControl<DietType>(
                       options: const [
                         SegmentedControlOption(label: 'Veg', value: DietType.vegetarian),
@@ -153,54 +189,69 @@ class _OnboardingStep4ScreenState extends State<OnboardingStep4Screen> {
                     
                     const SizedBox(height: 24),
                     
-                    // Helper text
                     Text(
                       'You can change this later in your profile settings',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
                       ),
                       textAlign: TextAlign.center,
                     ),
                     
                     const SizedBox(height: 40),
                     
-                    // Diet type descriptions
                     if (_selectedDietType != null) ...[
                       Container(
-                        padding: const EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(16),
+                          color: AppColors.backgroundLight,
+                          borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: theme.colorScheme.outline.withOpacity(0.2),
+                            color: AppColors.cardBorder,
+                            width: 1,
                           ),
                         ),
                         child: Column(
                           children: [
-                            Icon(
-                              _selectedDietType == DietType.vegetarian
-                                  ? Icons.eco
-                                  : Icons.restaurant,
-                              size: 32,
-                              color: theme.colorScheme.primary,
+                            Container(
+                              width: 64,
+                              height: 64,
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    AppColors.primary,
+                                    AppColors.secondary,
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Icon(
+                                _selectedDietType == DietType.vegetarian
+                                    ? Icons.eco
+                                    : Icons.restaurant,
+                                size: 32,
+                                color: AppColors.textLight,
+                              ),
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 16),
                             Text(
                               _selectedDietType == DietType.vegetarian
                                   ? 'Vegetarian'
                                   : 'Non-Vegetarian',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: theme.colorScheme.primary,
-                                fontWeight: FontWeight.w600,
+                              style: const TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 12),
                             Text(
                               _selectedDietType == DietType.vegetarian
                                   ? 'Your meal plans will include plant-based foods, dairy, and eggs'
                                   : 'Your meal plans will include all food types including meat and seafood',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 14,
                               ),
                               textAlign: TextAlign.center,
                             ),
@@ -215,25 +266,83 @@ class _OnboardingStep4ScreenState extends State<OnboardingStep4Screen> {
               ),
             ),
             
-            // Bottom buttons
             Padding(
               padding: const EdgeInsets.all(24),
               child: Row(
                 children: [
                   Expanded(
-                    child: PrimaryButton(
-                      text: 'Back',
-                      onPressed: () => context.go(AppRoutes.onboardingStep3),
-                      type: ButtonType.text,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.backgroundLight,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppColors.cardBorder,
+                          width: 1,
+                        ),
+                      ),
+                      child: TextButton(
+                        onPressed: () => context.go(AppRoutes.onboardingStep3),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        child: const Text(
+                          'Back',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     flex: 2,
-                    child: PrimaryButton(
-                      text: 'Next',
-                      onPressed: _selectedDietType != null ? _next : null,
-                      type: ButtonType.filled,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: _selectedDietType != null
+                            ? const LinearGradient(
+                                colors: [
+                                  AppColors.primary,
+                                  AppColors.secondary,
+                                ],
+                              )
+                            : null,
+                        color: _selectedDietType == null
+                            ? AppColors.backgroundLight
+                            : null,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: _selectedDietType != null
+                            ? [
+                                BoxShadow(
+                                  color: AppColors.primary.withOpacity(0.4),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: TextButton(
+                        onPressed: _selectedDietType != null ? _next : null,
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        child: Text(
+                          'Next',
+                          style: TextStyle(
+                            color: _selectedDietType != null ? AppColors.textLight : AppColors.textSecondary,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],

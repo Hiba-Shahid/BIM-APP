@@ -12,17 +12,18 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen>
     with TickerProviderStateMixin {
-  // Animation controllers
+
   late AnimationController _logoController;
   late AnimationController _titleController;
   late AnimationController _subtitleController;
   late AnimationController _buttonController;
+  late AnimationController _backgroundController;
 
-  // Animations
   late Animation<double> _logoAnimation;
   late Animation<double> _titleAnimation;
   late Animation<double> _subtitleAnimation;
   late Animation<Offset> _buttonAnimation;
+  late Animation<double> _backgroundAnimation;
 
   bool _isNavigating = false;
 
@@ -34,7 +35,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }
 
   void _initializeAnimations() {
-    // Logo fade animation
+
     _logoController = AnimationController(
       duration: const Duration(milliseconds: 800),
       vsync: this,
@@ -47,7 +48,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       curve: Curves.easeOut,
     ));
 
-    // Title fade animation
     _titleController = AnimationController(
       duration: const Duration(milliseconds: 600),
       vsync: this,
@@ -60,7 +60,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       curve: Curves.easeOut,
     ));
 
-    // Subtitle fade animation
     _subtitleController = AnimationController(
       duration: const Duration(milliseconds: 600),
       vsync: this,
@@ -73,7 +72,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       curve: Curves.easeOut,
     ));
 
-    // Button slide up animation
     _buttonController = AnimationController(
       duration: const Duration(milliseconds: 600),
       vsync: this,
@@ -85,22 +83,32 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       parent: _buttonController,
       curve: Curves.easeOut,
     ));
+
+    _backgroundController = AnimationController(
+      duration: const Duration(seconds: 4),
+      vsync: this,
+    )..repeat(reverse: true);
+    
+    _backgroundAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: _backgroundController,
+      curve: Curves.easeInOut,
+    ));
   }
 
   void _startAnimationSequence() async {
-    // Logo animation - starts at 200ms
+
     await Future.delayed(const Duration(milliseconds: 200));
     if (mounted) _logoController.forward();
 
-    // Title animation - starts at 500ms
     await Future.delayed(const Duration(milliseconds: 300));
     if (mounted) _titleController.forward();
 
-    // Subtitle animation - starts at 700ms
     await Future.delayed(const Duration(milliseconds: 200));
     if (mounted) _subtitleController.forward();
 
-    // Button animation - starts at 900ms
     await Future.delayed(const Duration(milliseconds: 200));
     if (mounted) _buttonController.forward();
   }
@@ -111,10 +119,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     _titleController.dispose();
     _subtitleController.dispose();
     _buttonController.dispose();
+    _backgroundController.dispose();
     super.dispose();
   }
 
   Future<void> _handleContinue() async {
+
     if (_isNavigating) return;
 
     setState(() {
@@ -122,12 +132,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     });
 
     try {
-      // Navigate to authentication screen (Sign In/Sign Up)
       if (mounted) {
         context.go(AppRoutes.login);
       }
     } catch (e) {
-      // Handle error gracefully
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -143,8 +151,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }
 
   Future<void> _handlePrivacyTap() async {
+
     try {
-      // You can replace this with your actual privacy policy URL
       const privacyUrl = 'https://your-app.com/privacy';
       final Uri url = Uri.parse(privacyUrl);
 
@@ -175,161 +183,174 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF1a9b8e), // from #1a9b8e
-              Color(0xFF147a6f), // to #147a6f
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              // Main content area
-              Expanded(
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // Logo container with animation
-                      FadeTransition(
-                        opacity: _logoAnimation,
-                        child: Container(
-                          width: 120,
-                          height: 120,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 20,
-                                offset: const Offset(0, 10),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.restaurant,
-                            size: 60,
-                            color: Color(0xFF1a9b8e),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 40),
-
-                      // BIM title with animation
-                      FadeTransition(
-                        opacity: _titleAnimation,
-                        child: const Text(
-                          'BIM',
-                          style: TextStyle(
-                            fontSize: 48,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      // Subtitle with animation
-                      FadeTransition(
-                        opacity: _subtitleAnimation,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 40),
-                          child: Text(
-                            'Personal diet by you + your weather',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.white.withOpacity(0.7),
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+      body: AnimatedBuilder(
+        animation: _backgroundAnimation,
+        builder: (context, child) {
+          return Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.lerp(
+                    const Color(0xFFA4C3B2),
+                    const Color(0xFF92CDA8),
+                    _backgroundAnimation.value,
+                  )!,
+                  Color.lerp(
+                    const Color(0xFF92CDA8),
+                    const Color(0xFFA4C3B2),
+                    _backgroundAnimation.value,
+                  )!,
+                ],
               ),
-
-              // Bottom section with button and privacy link
-              Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  children: [
-                    // Continue button with slide animation
-                    SlideTransition(
-                      position: _buttonAnimation,
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: 56,
-                        child: ElevatedButton(
-                          onPressed: _isNavigating ? null : _handleContinue,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: const Color(0xFF1a9b8e),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(28),
-                            ),
-                            disabledBackgroundColor:
-                                Colors.white.withOpacity(0.7),
-                          ),
-                          child: _isNavigating
-                              ? const SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Color(0xFF1a9b8e),
-                                    ),
-                                  ),
-                                )
-                              : const Text(
-                                  'Continue',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+            ),
+            child: SafeArea(
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          FadeTransition(
+                            opacity: _logoAnimation,
+                            child: ScaleTransition(
+                              scale: Tween<double>(begin: 0.5, end: 1.0).animate(
+                                CurvedAnimation(
+                                  parent: _logoController,
+                                  curve: Curves.elasticOut,
                                 ),
-                        ),
+                              ),
+                              child: Container(
+                                width: 140,
+                                height: 140,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(32),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.2),
+                                      blurRadius: 30,
+                                      offset: const Offset(0, 15),
+                                      spreadRadius: 5,
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(
+                                  Icons.restaurant_menu,
+                                  size: 70,
+                                  color: Color(0xFF5DB075),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 50),
+
+                          FadeTransition(
+                            opacity: _titleAnimation,
+                            child: ShaderMask(
+                              shaderCallback: (bounds) => const LinearGradient(
+                                colors: [Colors.white, Colors.white70],
+                              ).createShader(bounds),
+                              child: const Text(
+                                'BIM',
+                                style: TextStyle(
+                                  fontSize: 64,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                  letterSpacing: 4,
+                                  shadows: [
+                                    Shadow(
+                                      color: Colors.black26,
+                                      offset: Offset(0, 4),
+                                      blurRadius: 8,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+
+                        ],
                       ),
                     ),
+                  ),
 
-                    const SizedBox(height: 24),
-
-                    // Privacy link with slide animation
-                    SlideTransition(
-                      position: _buttonAnimation,
-                      child: GestureDetector(
-                        onTap: _handlePrivacyTap,
-                        child: const Text(
-                          'Privacy',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white,
-                            decoration: TextDecoration.underline,
-                            decorationColor: Colors.white,
+                  Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Column(
+                      children: [
+                        SlideTransition(
+                          position: _buttonAnimation,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.15),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            child: SizedBox(
+                              width: double.infinity,
+                              height: 60,
+                              child: ElevatedButton(
+                                onPressed: _isNavigating ? null : _handleContinue,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: const Color(0xFF5DB075),
+                                  elevation: 0,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(30),
+                                  ),
+                                  disabledBackgroundColor:
+                                      Colors.white.withOpacity(0.7),
+                                ),
+                                child: _isNavigating
+                                    ? const SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                          valueColor: AlwaysStoppedAnimation<Color>(
+                                            Color(0xFF5DB075),
+                                          ),
+                                        ),
+                                      )
+                                    : const Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            'Get Started',
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.w700,
+                                              letterSpacing: 0.5,
+                                            ),
+                                          ),
+                                          SizedBox(width: 8),
+                                          Icon(Icons.arrow_forward, size: 20),
+                                        ],
+                                      ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }

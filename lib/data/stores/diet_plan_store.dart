@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:async';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, ValueNotifier;
 import 'package:hive/hive.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/diet_plan_models.dart';
@@ -19,6 +19,9 @@ class DietPlanStore {
   Box<String>? _nutritionTargetsBox;
   bool _isInitialized = false;
   Completer<void>? _initializationCompleter;
+  /// Notifier for active plan changes. Consumers (UI) can listen to this to
+  /// reload views when a different plan is activated or cleared.
+  static final ValueNotifier<String?> activePlanNotifier = ValueNotifier<String?>(null);
 
   /// Initialize the store (call this before any other operations)
   Future<void> initialize() async {
@@ -288,12 +291,22 @@ class DietPlanStore {
 
       // Set the new active plan
       await _box!.put(_activePlanKey + userId, planId);
+      // Notify listeners about the active plan change
+      try {
+        activePlanNotifier.value = planId;
+      } catch (_) {}
 
-      // Update the plan to mark it as active
+      // Update the plan to mark it as active (write directly to avoid recursion)
       final planResult = await read(planId);
       if (planResult.isSuccess && planResult.data != null) {
         final activePlan = planResult.data!.copyWith(isActive: true);
-        await update(activePlan);
+        final activeJson = jsonEncode(activePlan.toJson());
+        await _box!.put(activePlan.id, activeJson);
+        // Update cached nutrition targets as well
+        await _nutritionTargetsBox!.put(
+          '${activePlan.id}_targets',
+          jsonEncode(activePlan.nutritionTargets.toJson()),
+        );
       }
 
       return StorageResult.success(null);
@@ -308,6 +321,8 @@ class DietPlanStore {
       await _ensureInitialized();
       final activePlanId = _box!.get(_activePlanKey + userId);
       if (activePlanId == null) {
+        // ensure notifier reflects absence
+        try { activePlanNotifier.value = null; } catch (_) {}
         return StorageResult.success(null);
       }
 
@@ -334,6 +349,7 @@ class DietPlanStore {
     try {
       await _ensureInitialized();
       await _box!.delete(_activePlanKey + userId);
+      try { activePlanNotifier.value = null; } catch (_) {}
       return StorageResult.success(null);
     } catch (e) {
       return StorageResult.failure('Failed to clear active plan: $e');

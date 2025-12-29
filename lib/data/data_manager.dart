@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'stores/user_store.dart';
 import 'stores/onboarding_store.dart';
 import 'stores/daily_logs_store.dart';
@@ -22,31 +23,104 @@ class DataManager {
   late final DietPlanStore dietPlanStore;
   late final WeatherStore weatherStore;
 
+  // Flags to track whether individual stores have been assigned to avoid
+  // LateInitializationError when initialization runs multiple times.
+  bool _userStoreAssigned = false;
+  bool _onboardingStoreAssigned = false;
+  bool _dailyLogsStoreAssigned = false;
+  bool _dietPlanStoreAssigned = false;
+  bool _weatherStoreAssigned = false;
+
   bool _initialized = false;
+  /// Guard future to prevent concurrent initializations
+  Future<void>? _initializing;
 
   /// Initialize all storage stores
   Future<void> initialize() async {
     if (_initialized) return;
 
-    try {
-      // Initialize all stores
-      userStore = UserStore();
-      onboardingStore = OnboardingStore();
-      dailyLogsStore = DailyLogsStore();
-      dietPlanStore = DietPlanStore();
-      weatherStore = WeatherStore();
+    // If an initialization is already in progress, await it instead of starting a new one
+    if (_initializing != null) {
+      return await _initializing;
+    }
 
-      // Initialize each store
-      await userStore.initialize();
-      await onboardingStore.initialize();
-      await dailyLogsStore.initialize();
-      await dietPlanStore.initialize();
-      await weatherStore.initialize();
+    // Start initialization and store the future
+    _initializing = () async {
+      // Create store instances if not already assigned
+      if (!_userStoreAssigned) {
+        userStore = UserStore();
+        _userStoreAssigned = true;
+      }
+
+      if (!_onboardingStoreAssigned) {
+        onboardingStore = OnboardingStore();
+        _onboardingStoreAssigned = true;
+      }
+
+      if (!_dailyLogsStoreAssigned) {
+        dailyLogsStore = DailyLogsStore();
+        _dailyLogsStoreAssigned = true;
+      }
+
+      if (!_dietPlanStoreAssigned) {
+        dietPlanStore = DietPlanStore();
+        _dietPlanStoreAssigned = true;
+      }
+
+      if (!_weatherStoreAssigned) {
+        weatherStore = WeatherStore();
+        _weatherStoreAssigned = true;
+      }
+
+      // Initialize stores individually and tolerate failures so the app can
+      // continue running even if a platform-specific store (e.g. sqflite)
+      // fails to initialize on this platform. We collect errors but do not
+      // rethrow immediately.
+      final errors = <String>[];
+
+      try {
+        await userStore.initialize();
+      } catch (e) {
+        errors.add('userStore: $e');
+      }
+
+      try {
+        await onboardingStore.initialize();
+      } catch (e) {
+        errors.add('onboardingStore: $e');
+      }
+
+      try {
+        await dailyLogsStore.initialize();
+      } catch (e) {
+        errors.add('dailyLogsStore: $e');
+      }
+
+      try {
+        await dietPlanStore.initialize();
+      } catch (e) {
+        errors.add('dietPlanStore: $e');
+      }
+
+      try {
+        await weatherStore.initialize();
+      } catch (e) {
+        errors.add('weatherStore: $e');
+      }
+
+      // Mark initialized regardless of individual store errors so callers
+      // that only need particular stores (e.g. `DietPlanStore` which uses
+      // Hive) can proceed. Log errors for diagnostics.
+      if (errors.isNotEmpty) {
+        final msg = 'Errors during DataManager.initialize: ${errors.join('; ')}';
+        if (kDebugMode) print(msg);
+      }
 
       _initialized = true;
-    } catch (e) {
-      throw DataManagerException('Failed to initialize DataManager: $e');
-    }
+      _initializing = null;
+    }();
+
+    return await _initializing;
   }
 
   /// Check if DataManager is initialized
@@ -335,6 +409,12 @@ class DataManager {
     // Close any open database connections or resources
     // This would be implemented based on the specific storage technologies used
     _initialized = false;
+    // Reset assignment flags so subsequent initialization attempts can run
+    _userStoreAssigned = false;
+    _onboardingStoreAssigned = false;
+    _dailyLogsStoreAssigned = false;
+    _dietPlanStoreAssigned = false;
+    _weatherStoreAssigned = false;
   }
 
   // --- Test-friendly convenience API ---

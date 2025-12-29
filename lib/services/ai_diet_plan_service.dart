@@ -1,5 +1,6 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'dart:io';
 import '../models/user_profile.dart';
 import '../config/ai_config.dart';
 
@@ -71,7 +72,8 @@ Your response should be to the point and only include the diet plan, meal detail
 1. Create a 7-day meal plan with 3 meals per day and 2 snacks.
 2. Adjust calorie intake based on the TDEE and health goal.
 3. Respect all dietary preferences, allergies, and medical conditions.
-4. Consider local and seasonal foods available in $city, $province.
+4. Consider local foods available in $city, $province.
+5. In your recommendations, explicitly take into account the typical season (spring, summer, autumn/fall, or winter) for the user's location at the current date, and prefer seasonal ingredients and appropriate meal types (e.g., lighter, cooling meals in summer; warming, hearty meals in winter). Adjust hydration and temperature-appropriate recipes accordingly.
 5. Include macronutrient breakdown (proteins, carbs, fats).
 6. For each meal, provide:
    - Meal name and description
@@ -79,7 +81,7 @@ Your response should be to the point and only include the diet plan, meal detail
    - Brief preparation instructions
    - Estimated calories and macros
 7. Include helpful nutrition tips specific to the user's goals and conditions.
-8. Provide a shopping list organized by food categories.
+8. Do not include steric or stars in text.
 
 **IMPORTANT:**  
 Your reply should ONLY include the diet plan, meal details, and shopping list. Do NOT repeat or summarize the user's profile or entered information, do not include unnecessary details and tips.
@@ -119,27 +121,73 @@ Your reply should ONLY include the diet plan, meal details, and shopping list. D
         throw Exception('Azure OpenAI API not configured. Please check AIConfig.');
       }
 
-      final response = await http.post(
-        Uri.parse(AIConfig.azureDietPlanEndpoint),
-        headers: {
-          'Content-Type': 'application/json',
-          'api-key': AIConfig.getApiKey(),
-        },
-        body: jsonEncode({
-          'messages': [
-            {
-              'role': 'system',
-              'content': 'You are a professional nutritionist and diet planner. Provide comprehensive, practical, and personalized diet plans.',
-            },
-            {
-              'role': 'user',
-              'content': prompt,
-            },
-          ],
-          'temperature': AIConfig.temperature,
-          'max_tokens': AIConfig.maxTokens,
-        }),
-      ).timeout(AIConfig.apiTimeout);
+      final uri = Uri.parse(AIConfig.azureDietPlanEndpoint);
+      final body = jsonEncode({
+        'messages': [
+          {
+            'role': 'system',
+            'content':
+                'You are a professional nutritionist and diet planner. Provide comprehensive, practical, and personalized diet plans.',
+          },
+          {
+            'role': 'user',
+            'content': prompt,
+          },
+        ],
+        'temperature': AIConfig.temperature,
+        'max_tokens': AIConfig.maxTokens,
+      });
+
+      // Retry once on transient network issues (mobile networks can drop TLS connections)
+      http.Response response;
+      try {
+        response = await http
+            .post(
+              uri,
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'api-key': AIConfig.getApiKey(),
+              },
+              body: body,
+            )
+            .timeout(AIConfig.apiTimeout);
+      } on SocketException catch (_) {
+        // quick retry
+        response = await http
+            .post(
+              uri,
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'api-key': AIConfig.getApiKey(),
+              },
+              body: body,
+            )
+            .timeout(AIConfig.apiTimeout);
+      } on http.ClientException catch (_) {
+        response = await http
+            .post(
+              uri,
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'api-key': AIConfig.getApiKey(),
+              },
+              body: body,
+            )
+            .timeout(AIConfig.apiTimeout);
+      }
+
+      // Debug logs for response
+      try {
+        print('[AIDietPlanService] Azure response status: ${response.statusCode}');
+        final respLen = response.body.length ?? 0;
+        final snippet = respLen > 300 ? response.body.substring(0, 300) : response.body;
+        print('[AIDietPlanService] Azure response body (snippet): $snippet');
+      } catch (logErr) {
+        print('[AIDietPlanService] Error logging response: $logErr');
+      }
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -156,6 +204,11 @@ Your reply should ONLY include the diet plan, meal details, and shopping list. D
     } catch (e) {
       if (e.toString().contains('TimeoutException')) {
         throw Exception('Azure OpenAI API request timed out. Please try again.');
+      }
+      if (e is SocketException || e is http.ClientException) {
+        throw Exception(
+          'Network error reaching Azure OpenAI. Check your internet/VPN/firewall and that the Azure endpoint is reachable, then try again. ($e)',
+        );
       }
       throw Exception('Error calling Azure OpenAI API: $e');
     }
@@ -247,7 +300,8 @@ Your reply should ONLY include the diet plan, meal details, and shopping list. D
     // Use Azure OpenAI as the default provider
     switch (_provider) {
       case AIProvider.azureOpenAI:
-        return _generateWithAzureOpenAI(prompt);
+        // Force use of Azure OpenAI for diet plan generation. Do not fall back to Gemini.
+        return await _generateWithAzureOpenAI(prompt);
       case AIProvider.gemini:
         return _generateWithGemini(prompt);
     }

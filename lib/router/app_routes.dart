@@ -8,7 +8,6 @@ class AppRoutes {
   static const String onboardingStep3 = '/onboarding/3';
   static const String onboardingStep4 = '/onboarding/4';
   static const String onboardingStep5 = '/onboarding/5';
-  static const String onboardingStep6 = '/onboarding/6';
   static const String onboardingMedical = '/onboarding/medical';
   static const String onboardingSummary = '/onboarding/summary';
   static const String home = '/home';
@@ -22,12 +21,12 @@ class AppRoutes {
   static const String createDietPlan = '/diet-plans/create';
   
   // Add parameter routes
-  static const String editDietPlan = '/diet-plans/edit/:id';
+  static const String editDietPlan = '/diet-plans/edit';
   static const String viewDietPlan = '/diet-plans/view/:id';
   static const String viewDietPlanMeals = '/diet-plan/meals';
+  static const String aiDietPlanMealDetail = '/ai-diet-plan/meal-detail';
   
   static const String viewMeal = '/meal/view/:id';
   static const String createMeal = '/meal/create';
   static const String editMeal = '/meal/edit/:id';
-  static const String aiDietPlanMealDetail = '/ai-diet-plan/meal-detail';
 }

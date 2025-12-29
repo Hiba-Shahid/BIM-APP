@@ -68,14 +68,14 @@ class PrimaryButton extends StatelessWidget {
             child: CircularProgressIndicator(
               strokeWidth: 2,
               valueColor: AlwaysStoppedAnimation<Color>(
-                type == ButtonType.filled 
-                  ? Colors.white
-                  : theme.colorScheme.primary,
+                type == ButtonType.filled
+                    ? theme.colorScheme.onPrimary
+                    : theme.colorScheme.primary,
               ),
             ),
           ),
           const SizedBox(width: 8),
-          Text(text),
+          Text(text, style: theme.textTheme.labelLarge),
         ],
       );
     }
@@ -85,14 +85,14 @@ class PrimaryButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 20),
+          Icon(icon, size: 20, color: theme.iconTheme.color),
           const SizedBox(width: 8),
-          Text(text),
+          Text(text, style: theme.textTheme.labelLarge),
         ],
       );
     }
-    
-    return Text(text);
+
+    return Text(text, style: theme.textTheme.labelLarge);
   }
 }
 

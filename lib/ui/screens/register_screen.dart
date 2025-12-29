@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
-import '../widgets/labeled_text_field.dart';
-import '../widgets/primary_button.dart';
 import '../../router/app_routes.dart';
 import '../../services/supabase_auth_service.dart';
 import '../../services/supabase_google_signin_service.dart';
@@ -185,214 +183,151 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  @override
+   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: Icon(
-            Icons.arrow_back_ios,
-            color: theme.colorScheme.onSurface,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Color(0xFF3D8B57),
+              Color(0xFF5DB075),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
         ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 20),
-
-                // Title
-                Text(
-                  'Create Account',
-                  style: theme.textTheme.headlineLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  'Join us to track your nutrition and health',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-
-                const SizedBox(height: 32),
-
-                // Full Name Field
-                LabeledTextField(
-                  label: 'Full Name',
-                  controller: _nameController,
-                  keyboardType: TextInputType.name,
-                  errorText: _nameError,
-                  onChanged: (_) => _validateFields(),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Email Field
-                LabeledTextField(
-                  label: 'Email Address',
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  errorText: _emailError,
-                  onChanged: (_) => _validateFields(),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Password Field
-                LabeledTextField(
-                  label: 'Password',
-                  controller: _passwordController,
-                  obscureText: true,
-                  errorText: _passwordError,
-                  onChanged: (_) => _validateFields(),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Terms and Conditions
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Checkbox(
-                      value: _agreeToTerms,
-                      onChanged: (value) {
-                        setState(() {
-                          _agreeToTerms = value ?? false;
-                        });
-                      },
-                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      visualDensity: VisualDensity.compact,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 20),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.3),
+                      ),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 32),
+
+                  ShaderMask(
+                    shaderCallback: (bounds) => const LinearGradient(
+                      colors: [
+                        Colors.white,
+                        Colors.white,
+                      ],
+                    ).createShader(bounds),
+                    child: const Text(
+                      'Create Account',
+                      style: TextStyle(
+                        fontSize: 36,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+
+
+                  // Terms and Conditions
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Checkbox(
+                        value: _agreeToTerms,
+                        onChanged: (value) {
+                          setState(() {
+                            _agreeToTerms = value ?? false;
+                          });
+                        },
+                        fillColor: WidgetStateProperty.resolveWith((states) {
+                          if (states.contains(WidgetState.selected)) {
+                            return const Color(0xFF92CDA8);
+                          }
+                          return Colors.white.withOpacity(0.3);
+                        }),
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            text: 'I agree to the ',
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.8),
+                              fontSize: 14,
+                            ),
+                            children: const [
+                              TextSpan(
+                                text: 'Terms of Service',
+                                style: TextStyle(
+                                  color: Color(0xFFB5DEC5),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              TextSpan(text: ' and '),
+                              TextSpan(
+                                text: 'Privacy Policy',
+                                style: TextStyle(
+                                  color: Color(0xFFB5DEC5),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+
+                  // Sign In Link
+                  Center(
+                    child: TextButton(
+                      onPressed: () {
+                        context.go(AppRoutes.login);
+                      },
                       child: Text.rich(
                         TextSpan(
-                          text: 'I agree to the ',
-                          style: theme.textTheme.bodySmall,
-                          children: [
+                          text: 'Already have an account? ',
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.7),
+                            fontSize: 15,
+                          ),
+                          children: const [
                             TextSpan(
-                              text: 'Terms of Service',
+                              text: 'Sign in',
                               style: TextStyle(
-                                color: theme.colorScheme.primary,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const TextSpan(text: ' and '),
-                            TextSpan(
-                              text: 'Privacy Policy',
-                              style: TextStyle(
-                                color: theme.colorScheme.primary,
-                                fontWeight: FontWeight.w500,
+                                color: Color(0xFFB5DEC5),
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
                         ),
                       ),
                     ),
-                  ],
-                ),
-
-                const SizedBox(height: 32),
-
-                // Sign Up Button
-                PrimaryButton(
-                  text: 'Create Account',
-                  onPressed: _isFormValid ? _signUp : null,
-                  isLoading: _isLoading,
-                  type: ButtonType.filled,
-                ),
-
-                const SizedBox(height: 16),
-
-                // Divider
-                Row(
-                  children: [
-                    Expanded(child: Divider(color: theme.dividerColor)),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        'or',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                    Expanded(child: Divider(color: theme.dividerColor)),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // Social Sign Up Buttons
-                // Only show Apple Sign-In on iOS (not on web)
-                if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) ...[
-                  PrimaryButton(
-                    text: 'Sign up with Apple',
-                    onPressed: () {
-                      // TODO: Implement Apple Sign-In
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Apple Sign-In coming soon'),
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    },
-                    type: ButtonType.outlined,
                   ),
-                  const SizedBox(height: 12),
+
+                  const SizedBox(height: 32),
                 ],
-
-                PrimaryButton(
-                  text: 'Sign up with Google',
-                  onPressed: _signUpWithGoogle,
-                  isLoading: _isGoogleLoading,
-                  type: ButtonType.outlined,
-                ),
-
-                const SizedBox(height: 24),
-
-                // Sign In Link
-                Center(
-                  child: TextButton(
-                    onPressed: () {
-                      context.go(AppRoutes.login);
-                    },
-                    child: Text.rich(
-                      TextSpan(
-                        text: 'Already have an account? ',
-                        style: theme.textTheme.bodyMedium,
-                        children: [
-                          TextSpan(
-                            text: 'Sign in',
-                            style: TextStyle(
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 32),
-              ],
+              ),
             ),
           ),
         ),
@@ -400,3 +335,4 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 }
+
