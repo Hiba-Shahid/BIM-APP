@@ -214,20 +214,34 @@ class _AIDietPlanScreenState extends State<AIDietPlanScreen> {
 
   Widget _buildNutritionMetric(
       String label, String value, IconData icon, Color color) {
-    return Column(children: [
-      Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-              color: color.withOpacity(0.18),
-              borderRadius: BorderRadius.circular(12)),
-          child: Icon(icon, color: color, size: 22)),
-      const SizedBox(height: 8),
-      Text(value,
-          style: const TextStyle(
-              color: Colors.white, fontWeight: FontWeight.bold)),
-      Text(label,
-          style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 12)),
-    ]);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(8)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: Colors.white, size: 16),
+          const SizedBox(width: 6),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(value,
+                  style: const TextStyle(
+                      color: Colors.white, 
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12)),
+              Text(label,
+                  style: TextStyle(
+                      color: Colors.white.withOpacity(0.9), 
+                      fontSize: 10)),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildMealTile(PlannedMeal meal) {
@@ -251,9 +265,9 @@ class _AIDietPlanScreenState extends State<AIDietPlanScreen> {
         Expanded(
             child: Text(_mealTypeLabel(meal.mealType),
                 style: const TextStyle(
-                    color: Colors.black, fontWeight: FontWeight.w600))),
+                    color: Colors.white, fontWeight: FontWeight.w600))),
         Text('${meal.servings} sv',
-            style: const TextStyle(color: Colors.black87)),
+            style: const TextStyle(color: Colors.white70)),
       ]),
       children: [
         // When expanded, if a dish name is available (meal.name) and it's not
@@ -265,7 +279,7 @@ class _AIDietPlanScreenState extends State<AIDietPlanScreen> {
             child: Text(
               meal.name,
               style: const TextStyle(
-                  color: Colors.black,
+                  color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 16),
             ),
@@ -275,14 +289,14 @@ class _AIDietPlanScreenState extends State<AIDietPlanScreen> {
           Padding(
               padding: const EdgeInsets.only(bottom: 8.0),
               child: Text('Preparation: ${meal.instructions}',
-                  style: const TextStyle(color: Colors.black87))),
+                  style: const TextStyle(color: Colors.white70))),
         if (meal.foods.isNotEmpty) ...[
           const SizedBox(height: 6),
           const Align(
               alignment: Alignment.centerLeft,
               child: Text('Ingredients:',
                   style: TextStyle(
-                      color: Colors.black, fontWeight: FontWeight.w600))),
+                      color: Colors.white, fontWeight: FontWeight.w600))),
           const SizedBox(height: 8),
           ...meal.foods.map((f) {
             final qty = (f.unit.isNotEmpty)
@@ -295,7 +309,7 @@ class _AIDietPlanScreenState extends State<AIDietPlanScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                     child: Text('${f.name} — $qty',
-                        style: const TextStyle(color: Colors.black87))),
+                        style: const TextStyle(color: Colors.white70))),
               ]),
             );
           }),
@@ -333,22 +347,15 @@ class _AIDietPlanScreenState extends State<AIDietPlanScreen> {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.03),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.black.withOpacity(0.04)),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _buildNutritionMetric('kcal', kcal, Icons.local_fire_department, const Color(0xFFFF9800)),
+          _buildNutritionMetric('Carbs', '${carbs}g', Icons.energy_savings_leaf, const Color(0xFF2196F3)),
+          _buildNutritionMetric('Protein', '${protein}g', Icons.fitness_center, const Color(0xFF2E7D32)),
+          _buildNutritionMetric('Fat', '${fat}g', Icons.water_drop, const Color(0xFF64B5F6)),
+        ],
       ),
-      child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-        _buildNutritionMetric(
-            'kcal', kcal, Icons.local_fire_department, const Color(0xFFFF9800)),
-        _buildNutritionMetric('Protein', '${protein}g', Icons.fitness_center,
-            const Color(0xFF4CAF50)),
-        _buildNutritionMetric('Carbs', '${carbs}g', Icons.energy_savings_leaf,
-            const Color(0xFF2196F3)),
-        _buildNutritionMetric(
-            'Fat', '${fat}g', Icons.water_drop, const Color(0xFFE91E63)),
-      ]),
     );
   }
 
@@ -420,10 +427,15 @@ class _AIDietPlanScreenState extends State<AIDietPlanScreen> {
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.01),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.white.withOpacity(0.03))),
+                  gradient: const LinearGradient(
+                      colors: [Color(0xFF5DB075), Color(0xFF92CDA8)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight),
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 child: ExpansionTile(
+                  collapsedBackgroundColor: Colors.transparent,
+                  backgroundColor: Colors.transparent,
                   tilePadding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   childrenPadding:
@@ -432,9 +444,8 @@ class _AIDietPlanScreenState extends State<AIDietPlanScreen> {
                     Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                            color: const Color.fromARGB(255, 72, 147, 93)
-                                .withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(10)),
+                            color: Colors.white.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(12)),
                         child: Text('Day ${day.dayNumber}',
                             style: const TextStyle(
                                 color: Colors.white,
@@ -442,10 +453,10 @@ class _AIDietPlanScreenState extends State<AIDietPlanScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                         child: Text(day.dayName ?? '',
-                            style: const TextStyle(color: Colors.white70))),
+                            style: const TextStyle(color: Colors.white))),
                     Text('${day.meals.length} meals',
                         style: const TextStyle(
-                            color: Colors.white54, fontSize: 12)),
+                            color: Colors.white70, fontSize: 12)),
                   ]),
                   children: [
                     Padding(
@@ -460,16 +471,6 @@ class _AIDietPlanScreenState extends State<AIDietPlanScreen> {
               );
             }).toList()),
           ),
-
-        // Parsed sections
-        if (_parsedSections.isNotEmpty)
-          Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                  children: _parsedSections.entries
-                      .map((e) => _buildSectionCard(
-                          e.key, e.value, _getIconForSection(e.key)))
-                      .toList())),
 
         const SizedBox(height: 96), // space for bottom bar
       ]),
